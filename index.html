@@ -10,6 +10,7 @@
 #war{background:linear-gradient(115deg,#272238,#1b1a2e);border-color:#514268}#war button{flex-shrink:0;padding:8px}#war .tiles button{padding:9px 4px}#war .tiles small{color:#cfcde3}@media(max-width:520px){#war{font-size:12px}#war small{font-size:11px}}
 
 #modal:has(.opening){width:min(580px,96vw)}#modal:has(.opening)>.row button{display:none}.opening{text-align:center;margin:0 0 18px}.opening small{color:#e1b886}.cast{align-items:stretch}.cast button{padding:0 0 8px;overflow:hidden;min-width:0}.cast button.chosen{border-color:var(--tone);background:#342d48;color:var(--tone);box-shadow:inset 0 -2px var(--tone)}.cast img.portrait{display:block;width:100%;height:auto;border:0;border-radius:0;margin:0 0 6px}.cast small{display:block;font-size:11px}.portrait{object-fit:cover}.cast strong{font-size:14px}.cast{gap:7px}#modal:has(.branches) .cast img{max-width:94px;margin:4px auto;border-radius:4px}#modal:has(.branches) .cast small{display:none}
+ .dressing{margin-bottom:12px}.dressing .portrait{width:80px;height:80px;flex-shrink:0}.tryon{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px}.tryon .portrait{width:min(162px,38vw);height:auto}.gear small{font-size:10px}.picks button{overflow-wrap:anywhere}
 </style>
 <header><div class="flex"><span id="logo"></span><h1>暮钟远征<small>DUSKBOUND</small></h1></div><div class="flex"><small class="extra" id="save"></small><b id="money"></b><button id="mini" onclick="compact()">小窗模式</button><button class="icon" onclick="openTab(10)" aria-label="设置" id="settings"></button></div></header>
 <div class="grid"><nav id="nav"></nav><main class="stack">
@@ -80,7 +81,7 @@ for(let x of [61,339]){box(x-1,117,3,23,'#734030');box(x-4,115,9,4,'#190f21');fo
 for(let j=0;j<42;j++)box((j*97+t*6)%400,80+Math.sin(t+j)*6+(j*47)%87,1,1,j%3?'#ffed88':'#ffa454')
 let x=107+(hit>t?13:0),y=118+Math.round(Math.sin(t*4)),z=S.boss?5:3,X=265+(hurt>t?-12:0)
 for(let a of [x+15,X+6*z])box(a-24,155,50,4,'#160e24aa')
-actor(fresh?choice:S.cls,x,y,2,hit>t)
+actor(fresh?choice:S.cls,x,y,2,hit>t,fresh?null:S.eq)
 if(S.shield){for(let j=0;j<21;j++)box(x+33+Math.sin(j*.155)*5,y+10+j,2,2,'#96fcff')}
 if(S.cls===2)for(let j=0;j<S.stars;j++)orb(x+14+22*Math.cos(t*4+j*2),y+4+6*Math.sin(t*4+j*2),2,'#ffde89')
 if(elite()>=0){for(let u=0;u<12;u++)orb(X+18+24*Math.cos(t*3+u*.524),141+20*Math.sin(t*3+u*.524),1,'#ffbc53')}
@@ -88,14 +89,18 @@ if(S.boss)sprite('y...y...y/yy.yyy.yy/yyyyyyyyy/ooooooooo',X+z,150-(beasts[i].sp
 sprite(beasts[i],X,156-beasts[i].split('/').length*z+Math.round(Math.sin(t*5)*2),z,{g:hurt>t?'#fff2cd':['#89eb66','#a8dfff','#ffbc51','#fe85d3','#ff6a30','#ac84ff'][i],m:colors[i][3]})
 if(until>performance.now()&&!S.paused){ctx.font='bold 9px sans-serif';ctx.textAlign='center';let w=ctx.measureText(banner).width;box(193-w/2,89,w+14,15,'#151020dd');ctx.fillStyle='#ffde8b';ctx.fillText(banner,200,100);ctx.textAlign='left'}
 if(hit>t){
-if(S.cls===0){for(let j=0;j<28;j++){box(X+j*2,153-j,7,2,'#fff5a4');if(tree()[2])box(X+j*2,120+j,5,2,'#ff6076')}if(tree()[1])orb(X+12,112,3,'#fff79d')}
-if(S.cls===1){for(let j=0;j<(tree()[0]?3:1);j++){let u=X-20-(hit-t)*460-j*9,v=136+(j===1?-7:j===2?7:0);box(u,v,32,1,'#74ffc6');box(u+29,v-1,5,3,'#fdffaa')}if(tree()[1])for(let j=0;j<16;j++)box(X+j*3,158,2,-j%5-2,'#eeac68')}
-if(S.cls===2){for(let j=0;j<13;j++){orb(X-5-(hit-t)*550-j*4,135+Math.sin(t*25+j*.5)*6,Math.max(1,6-j),tree()[0]?'#ff9958':tree()[1]?'#84e5ff':'#df98ff')}orb(X-5-(hit-t)*550,135+Math.sin(t*25)*6,3,'#fffce5')}
+let weapon=S.eq[0].model,glint=rare[S.eq[0].r]
+if(S.cls===0&&weapon===2){for(let j=0;j<25;j++)box(X+j*2,126+Math.sin(j*.13)*18,4,4,glint)}
+else if(S.cls===0){for(let j=0;j<28;j++){box(X+j*2,153-j,7,weapon===1?5:2,weapon===1?glint:'#fff5a4');if(tree()[2])box(X+j*2,120+j,5,2,'#ff6076')}if(tree()[1])orb(X+12,112,3,'#fff79d')}
+if(S.cls===1){for(let j=0;j<(tree()[0]?3:1);j++){let u=X-20-(hit-t)*460-j*9,v=136+(j===1?-7:j===2?7:0);if(weapon===1)v-=Math.sin((hit-t)*20)*12;box(u,v,weapon===2?23:32,weapon===2?3:1,weapon===2?glint:'#74ffc6');box(u+(weapon===2?21:29),v-1,5,3,'#fdffaa')}if(tree()[1])for(let j=0;j<16;j++)box(X+j*3,158,2,-j%5-2,'#eeac68')}
+if(S.cls===2&&weapon===2){for(let j=0;j<20;j++){let theta=j*Math.PI/10+t*6;box(X+18+Math.sin(theta)*16,136+Math.cos(theta)*16,3,3,glint)}}
+else if(S.cls===2&&weapon===1){let u=X-5-(hit-t)*550;for(let j=-11;j<=11;j++)box(u-Math.abs(j)*.6,135+j,3,1,'#b5f4ff')}
+else if(S.cls===2){for(let j=0;j<13;j++){orb(X-5-(hit-t)*550-j*4,135+Math.sin(t*25+j*.5)*6,Math.max(1,6-j),tree()[0]?'#ff9958':tree()[1]?'#84e5ff':'#df98ff')}orb(X-5-(hit-t)*550,135+Math.sin(t*25)*6,3,'#fffce5')}
 }
 fx=fx.filter(f=>f.end>t);for(let f of fx){ctx.font='bold 11px monospace';ctx.fillStyle='#180e26';ctx.fillText(f.txt,f.x+1,f.y+1+24*(f.end-t));ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y+24*(f.end-t))}
 }
 
-const key='duskbound_v1',jobs=['采矿','伐木','钓鱼','锻造','烹饪'],resources=['铁矿','松木','银鱼','钢锭','烤鱼','星尘'],names=['远征','装备背包','技能树','采矿','伐木','钓鱼','锻造','烹饪','营地建设','材料仓库','设置与说明'],ids=[0,9,17,4,14,15,7,16,1,2],classes=['守誓骑士','逐风游侠','星火术士'],slots=['长剑','胸甲','指环','护符'],si=[0,12,13,9],rank=['普通','精良','稀有','史诗','传说'],rare=['#ccc9df','#66e29e','#7dbbff','#cf90ff','#ffc65c'],aff=['猛攻','坚韧','会心','汲取']
+const key='duskbound_v1',jobs=['采矿','伐木','钓鱼','锻造','烹饪'],resources=['铁矿','松木','银鱼','钢锭','烤鱼','星尘'],names=['远征','装备背包','技能树','采矿','伐木','钓鱼','锻造','烹饪','营地建设','材料仓库','设置与说明'],ids=[0,9,17,4,14,15,7,16,1,2],classes=['守誓骑士','逐风游侠','星火术士'],rank=['普通','精良','稀有','史诗','传说'],rare=['#ccc9df','#66e29e','#7dbbff','#cf90ff','#ffc65c'],aff=['猛攻','坚韧','会心','汲取']
 const start=()=>({zone:0,max:0,stage:0,cleared:0,cls:0,lv:1,xp:0,hp:106,gold:30,kills:0,eq:[0,1,2,3].map((slot)=>({slot,r:0,p:1,a:slot,lv:0})),bag:[],res:[0,0,0,0,3,0],job:0,work:0,skill:[0,0,0,0,0],camp:[0,0,0],auto:false,paused:false,logs:[],time:Date.now(),turn:0,boss:false,foe:35,cycle:0,uid:0})
 let fresh=true,S=start(),tab=-1,quiet=false,dirty=true,notice,stamp=Date.now(),busy=false
 try{let data=JSON.parse(localStorage.getItem(key));if(data){S=data;fresh=false}}catch{}
@@ -111,6 +116,32 @@ const paths=[
 ['星界','引力|每次星爆召唤一颗星，持续追击，最多三颗','星落|集满三星时坠落并清空','轮回|坠落后返还一颗星','双子|星爆同时召唤两颗星','星轨|每次星爆后下一轮重放星爆']
 ].map(a=>[a[0],...a.slice(1).map(v=>v.split('|'))])
 const gates=[1,3,6,10,15],points=()=>gates.filter(n=>S.lv>=n).length,tree=()=>S.trees[S.cls],left=()=>points()-tree().reduce((s,n)=>s+n,0),pathOf=r=>Math.floor(r/2)
+const kitNames=[
+ [['长剑','阔剑','战斧'],['板甲','重铠','鳞甲'],['缨盔','翼盔','角盔'],['鸢盾','圆盾','塔盾']],
+ [['猎弓','反曲弓','重弩'],['皮甲','猎装','藤甲'],['兜帽','羽冠','狼帽'],['箭袋','鹰羽','斗篷']],
+ [['星杖','月杖','魔典'],['法袍','祭袍','星衣'],['尖帽','星冠','月冕'],['灵石','光翼','星环']]
+]
+function suit(e,c){e.owner=c;if(!Number.isInteger(e.model)||e.model<0||e.model>2)e.model=e.t==null?0:(e.p+e.a+e.slot)%3;return e}
+function migrateKits(o){
+let vault=[null,null,null]
+if(Array.isArray(o.vault))for(let i=0;i<3;i++){
+let q=o.vault[i];if(i===o.cls||!q)continue
+if(!Array.isArray(q.eq)||q.eq.length!==4||!Array.isArray(q.bag)||q.bag.length>48||!q.eq.every((e,k)=>e.slot===k))throw Error('装备栏错误')
+for(let e of q.eq.concat(q.bag)){
+if(!['slot','p','r','a','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)||e.slot>3||e.r>4||e.a>3||[e.id,e.t].some(v=>v!==undefined&&!Number.isSafeInteger(v)))throw Error('装备数据错误')
+if(!Number.isInteger(e.rune)||e.rune<0||e.rune>=18)delete e.rune
+suit(e,i)}
+vault[i]={eq:q.eq,bag:q.bag,locked:[0,1,2,3].map(k=>q.locked?.[k]===true)}}
+if(!o.vault)o.logs=o.logs.filter(v=>!/(获得|换装).*(长剑|胸甲|指环|护符)/.test(v[1]))
+o.vault=vault
+for(let e of [...o.eq,...o.bag])suit(e,o.cls)
+return o}
+function switchKit(i){
+S.vault[S.cls]={eq:S.eq,bag:S.bag,locked:S.locked}
+let q=S.vault[i]||{eq:start().eq.map(e=>suit(e,i)),bag:[],locked:[false,false,false,false]}
+S.vault[i]=null;S.cls=i;S.eq=q.eq;S.bag=q.bag;S.locked=q.locked}
+function slotName(e){return kitNames[e.owner??S.cls][e.slot][e.model||0]}
+
 function migrate(o){
 if(!Number.isInteger(o.cls)||o.cls<0||o.cls>2)throw Error()
 if(!Array.isArray(o.trees)||o.trees.length!==3||!o.trees.every(t=>Array.isArray(t)&&t.length===3&&t.every(n=>Number.isInteger(n)&&n>=0&&n<=3)&&t.reduce((a,b)=>a+b,0)<=gates.filter(n=>o.lv>=n).length))o.trees=[[0,0,0],[0,0,0],[0,0,0]]
@@ -118,7 +149,7 @@ o.protect=o.protect!==false;o.smart=o.smart!==false;o.locked=[0,1,2,3].map(i=>o.
 for(let e of [...o.eq,...o.bag])if(!Number.isInteger(e.rune)||e.rune<0||e.rune>=18)delete e.rune
 o.changes=Number.isSafeInteger(o.changes)?o.changes:0
 for(let k of ['shield','blood','mark','shots','burn','stars','stun','echo','resist'])if(!Number.isFinite(o[k])||o[k]<0)o[k]=0
-return normalizeRun(o)}
+return normalizeRun(migrateKits(o))}
 const arts=['破势','净化','招架','追击','急救']
 const artHelp=['打断蓄力或摧毁护墙，反击一次','移除诅咒或阻止敌人汲取，回复 8%','挡下重击，转化为护盾','每 5 回合追击一次，敌人半血以下追击两次','生命不足 45% 时回复 25%，冷却 8 回合']
 const moves=[['荆棘壁',0,'减伤三回合并反弹伤害'],['寒潮',1,'封锁治疗四回合'],['碎骨',2,'穿透护甲的重击'],['枯萎',1,'汲取生命并恢复自身'],['地裂',0,'震伤并削弱接下来两次攻击'],['丧钟',2,'造成重伤，低血量时更危险']]
@@ -209,7 +240,7 @@ if(S.run||S.shards<4||S.res[5]<2)return toast('需 4 钟芯、2 星尘，且须�
 let e=S.eq[slot];if(e.rune===rune)return toast('已有相同铭文')
 if(!confirm('消耗 4 钟芯和 2 星尘，替换此装备的铭文并锁定该栏？'))return
 S.shards-=4;S.res[5]-=2;e.rune=rune;S.locked[slot]=true;update();workshop(slot)}
-function workshop(slot=0){show(14,'钟芯刻印','<b>钟芯 '+S.shards+' / 4　星尘 '+S.res[5]+' / 2</b><p class="entry sub">每胜一场试炼得一枚钟芯。为已穿戴的装备写入指定铭文，保留强化与原属性。刻印后自动锁定栏位。</p><div class="flex picks">'+slots.map((v,i)=>button(ic(si[i])+v,'workshop('+i+')',i===slot?'on':'')).join('')+'</div><div class="entry">'+item(S.eq[slot])+'<br><small>'+desc(S.eq[slot])+'</small></div>'+Array.from({length:6},(_,i)=>{let n=S.cls*6+i,p=paths[pathOf(n)],v=p[4+n%2];return row(si[slot],v[0]+' · '+p[0],v[1],button('刻印','enchant('+slot+','+n+')'))}).join(''))}
+function workshop(slot=0){show(14,'钟芯刻印','<b>钟芯 '+S.shards+' / 4　星尘 '+S.res[5]+' / 2</b><p class="entry sub">每胜一场试炼得一枚钟芯。为已穿戴的装备写入指定铭文，保留强化与原属性。刻印后自动锁定栏位。</p><div class="flex picks">'+S.eq.map((e,i)=>button(ic(ei(e))+slotName(e),'workshop('+i+')',i===slot?'on':'')).join('')+'</div><div class="entry">'+item(S.eq[slot])+'<br><small>'+desc(S.eq[slot])+'</small></div>'+Array.from({length:6},(_,i)=>{let n=S.cls*6+i,p=paths[pathOf(n)],v=p[4+n%2];return row(ei(S.eq[slot]),v[0]+' · '+p[0],v[1],button('刻印','enchant('+slot+','+n+')'))}).join(''))}
 function warPage(){
 let r=S.run,i=r&&waiting()?r.route[r.room+1]:S.zone
 let html='<div class="row"><b>'+lords[i]+'</b><small>首招第 '+(r?4:6)+' 回合 · 半血后加速</small></div>'+[i,(i+1)%6].map(k=>'<p class="entry">'+moves[k][0]+'　<small>'+moves[k][2]+'</small></p>').join('')+'<h3 style="margin-top:14px">自动战术　<em>'+S.plan.map(n=>arts[n]).join(' / ')+'</em></h3><small>点选一项替换最左侧战术。试炼只能在战前或两场之间调整。</small>'+arts.map((n,k)=>row([0,9,12,5,16][k],n,artHelp[k],button(S.plan.includes(k)?'已带':'装入','setPlan('+k+')',S.plan.includes(k)?'on':''))).join('')
@@ -290,7 +321,7 @@ for(let o of S.eq)if(o.slot!==e.slot){if(o.slot===2)crit+=(o.p+2*o.lv)*.65;if(o.
 let ch=(e.slot===2?p*.65:0)+(e.a===2?2*b:0)
 return [p,Math.ceil(p*.55)*(S.cls===0&&tree()[0]>1?3:2),0,p*.8][e.slot]+(e.a===0?b:e.a===1?b:0)+Math.min(Math.max(0,80-crit),ch)*(S.cls===1&&tree()[0]>1?1.3:.75)+(e.a===3?Math.min(Math.max(0,25-life),b)*2:0)}
 function unique(e){return active(e.rune)&&!S.eq.some(o=>o.slot!==e.slot&&o.rune===e.rune)}
-function better(e,old){if(S.locked[e.slot])return false
+function better(e,old){if(e.owner!==S.cls)return false;if(S.locked[e.slot])return false
 if(!S.protect)return metric(e)>metric(old)+.001
 if(unique(old)&&old.rune!==e.rune)return false
 return metric(e)+(unique(e)?10:0)>metric(old)+(unique(old)?10:0)+.001}
@@ -302,7 +333,7 @@ if(idx<0||metric(e)+(S.protect&&unique(e)?10:0)>metric(pick)+(S.protect&&unique(
 if(idx>=0){swap(idx);changed++;S.changes++;if(!quiet)log('<em>换装 · '+item(pick)+(pick.rune!=null?' ◆ '+paths[pathOf(pick.rune)][4+pick.rune%2][0]:'')+'</em>')}}
 if(changed)S.hp=Math.min(S.hp,stats().h)
 if(!silent){update();toast(changed?'已换上 '+changed+' 件装备':'暂无更合适的装备')}}
-function receive(e){
+function receive(e){if(e.owner!=null&&e.owner!==S.cls)return;suit(e,S.cls);
 S.bag.unshift(e)
 if(S.smart&&better(e,S.eq[e.slot])){swap(0);S.changes++;S.hp=Math.min(S.hp,stats().h);if(!quiet)log('<em>自动换装 · '+item(e)+(e.rune!=null?' ◆ '+paths[pathOf(e.rune)][4+e.rune%2][0]:'')+'</em>')}
 if(S.bag.length>48){
@@ -312,7 +343,7 @@ for(let o of sorted){let first=o.rune!=null&&!seen.has(o.rune);seen.add(o.rune)
 let s=o.p+o.r*3+o.lv*2+(first?10000:0)+(o.lv?500:0)
 if(s<score){score=s;low=o}}
 S.gold+=price(low);S.bag.splice(S.bag.indexOf(low),1);if(low===e)return}
-if(!quiet&&S.bag.includes(e))log(ic(si[e.slot])+'获得 <span style="color:'+rare[e.r]+'">'+item(e)+(e.rune!=null?' ◆ '+paths[pathOf(e.rune)][4+e.rune%2][0]:'')+'</span>')}
+if(!quiet&&S.bag.includes(e))log(ic(ei(e))+'获得 <span style="color:'+rare[e.r]+'">'+item(e)+(e.rune!=null?' ◆ '+paths[pathOf(e.rune)][4+e.rune%2][0]:'')+'</span>')}
 function priority(){S.protect=!S.protect;if(S.smart)best(true);update()}
 function toggleSmart(){S.smart=!S.smart;if(S.smart)best(true);update()}
 function lockSlot(i){S.locked[i]=!S.locked[i];if(S.smart)best(true);update();inspect(i)}
@@ -326,8 +357,8 @@ let a=9+S.lv*2+S.camp[0]*4,h=90+S.lv*10,d=1,crit=7,leech=0
 for(let e of S.eq){let p=e.p+e.lv*2;if(e.slot===0)a+=p;if(e.slot===1)d+=Math.ceil(p*.55);if(e.slot===2)crit+=p*.65;if(e.slot===3)h+=p*6
 if(e.r){let b=e.r+e.lv;if(!e.a)a+=b;if(e.a===1)h+=8*b;if(e.a===2)crit+=2*b;if(e.a===3)leech+=b*.01}}
 return {a,h,d:d+(S.cls===0?3:0),crit:Math.min(80,Math.round(crit)+(S.cls===1?20:0)),leech:Math.min(.25,leech)}}
-const need=()=>55+S.lv*20,quota=()=>12+S.zone*6,power=()=>[1,2.8,6,12,22,38][S.zone]*1.28**S.cycle,hpMax=()=>S.boss?bossHealth():Math.round(power()*(elite()>=0?82:35)),sk=i=>1+Math.floor(Math.sqrt(S.skill[i]/4)),duration=i=>Math.max(2,6-Math.floor(sk(i)/6)),price=e=>4+e.p*2+e.r*5,item=e=>(e.r?aff[e.a]+'·':'')+['旅人','寒铁','流金','雾隐','炽焰','星夜','天穹'][Math.min(6,e.t||0)]+slots[e.slot]+(e.lv?' +'+e.lv:'')
-function gear(forced=0){let u=Math.random(),r=Math.max(forced,u<.006?4:u<.045?3:u<.18?2:u<.53?1:0),t=S.zone+S.cycle,e={id:++S.uid,slot:rand(4),r,t,p:Math.ceil((2+t*2+rand(3))*(1+r*.38)),a:rand(4),lv:0}
+const need=()=>55+S.lv*20,quota=()=>12+S.zone*6,power=()=>[1,2.8,6,12,22,38][S.zone]*1.28**S.cycle,hpMax=()=>S.boss?bossHealth():Math.round(power()*(elite()>=0?82:35)),sk=i=>1+Math.floor(Math.sqrt(S.skill[i]/4)),duration=i=>Math.max(2,6-Math.floor(sk(i)/6)),price=e=>4+e.p*2+e.r*5,item=e=>(e.r?aff[e.a]+'·':'')+['旅人','寒铁','流金','雾隐','炽焰','星夜','天穹'][Math.min(6,e.t||0)]+slotName(e)+(e.lv?' +'+e.lv:'')
+function gear(forced=0){let u=Math.random(),r=Math.max(forced,u<.006?4:u<.045?3:u<.18?2:u<.53?1:0),t=S.zone+S.cycle,e={id:++S.uid,owner:S.cls,model:rand(3),slot:rand(4),r,t,p:Math.ceil((2+t*2+rand(3))*(1+r*.38)),a:rand(4),lv:0}
 if(r>=2){let live=tree().map((n,i)=>n?i:-1).filter(i=>i>=0)
 e.rune=S.cls*6+(live.length&&Math.random()<.65?live[rand(live.length)]:rand(3))*2+rand(2)}
 receive(e)}
@@ -397,7 +428,7 @@ put('enemy',(elite()>=0?elites[elite()]+' · ':'')+(S.boss?lords:mobs)[i]+bar(S.
 put('quest',waiting()?'等待选择遗物':S.boss?'首领 · '+lords[i]:S.stage>=quota()?'首领已现身':'讨伐进度');put('count',S.run?(S.run.room+1)+' / 5':S.stage+' / '+quota());$('progress').style.width=100*(S.run?(S.run.room+1)/5:S.stage/quota())+'%';put('boss',S.run?'试炼详情':S.boss?'撤出战斗':S.stage>=quota()?'挑战首领':S.auto?'自动推进 ✓':'自动推进 ›')
 put('chap',S.cleared===63?button('开启新周目','nextCycle()'):'已通关 '+(S.cleared.toString(2).split('1').length-1)+' / 6')
 put('tiles',zones.map((n,k)=>button('<img alt="" src="'+thumbs[k]+'"><span>'+n+'<small>'+(k> S.max?'未解锁':k===i?'● 当前地区':S.cleared>>k&1?'已通关':'可前往')+'</small></span>','go('+k+')','tile '+(k===i?'active':k>S.max?'lock':''))).join(''))
-put('profile','<div class="flex">'+portrait(S.cls)+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(si[k])+'<small>'+(S.locked[k]?'锁·':'')+(active(e.rune)?paths[pathOf(e.rune)][4+e.rune%2][0]:slots[k])+'</small>','inspect('+k+')').replace('<button','<button class="'+(active(e.rune)?'mark ':'')+(S.locked[k]?'fixed':'')+'" style="border-color:'+rare[e.r]+'80"')).join('')+'</div>'+button('技能树 · '+(tree().map((n,i)=>n?paths[3*S.cls+i][0]+n:'').filter(Boolean).join(' / ')||'选择流派')+(left()?'　+'+left():''),'openTab(2)','route')+'<div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
+put('profile','<div class="flex">'+portrait(S.cls)+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(ei(e))+'<small>'+(S.locked[k]?'锁·':'')+slotName(e)+'</small>','inspect('+k+')').replace('<button','<button class="'+(active(e.rune)?'mark ':'')+(S.locked[k]?'fixed':'')+'" style="border-color:'+rare[e.r]+'80"')).join('')+'</div>'+button('技能树 · '+(tree().map((n,i)=>n?paths[3*S.cls+i][0]+n:'').filter(Boolean).join(' / ')||'选择流派')+(left()?'　+'+left():''),'openTab(2)','route')+'<div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
 put('job','<div class="flex">'+ic(ids[3+j])+'<div><strong>'+jobs[j]+' Lv.'+sk(j)+'</strong>　<small>'+resources[j]+' × '+S.res[j]+'</small>'+bar(S.work,duration(j),'#6aafff')+'</div></div>'+button('安排工作','openTab('+(3+j)+')'))
 put('kills','累计击败 '+S.kills);if(dirty){put('log',S.logs.map(([t,v])=>'<p><small>'+t+'</small>'+v+'</p>').join(''));dirty=false}
 }
@@ -408,15 +439,15 @@ function closeTab(){if(fresh)return;tab=-1;$('modal').close()}
 $('modal').onclose=()=>{if(!$('modal').open){if(fresh)chooseClass(choice);else tab=-1}}
 const row=(i,name,note,act)=>'<div class="row entry"><div class="flex">'+ic(i)+'<div>'+name+'<br><small>'+note+'</small></div></div>'+act+'</div>'
 function desc(e){let p=e.p+2*e.lv;return rank[e.r]+' · '+['攻击 +'+p,'护甲 +'+Math.ceil(p*.55),'暴击 +'+(p*.65).toFixed(1)+'%','生命 +'+p*6][e.slot]+(e.r?' · '+['攻击 +'+(e.r+e.lv),'生命 +'+8*(e.r+e.lv),'暴击 +'+2*(e.r+e.lv)+'%','吸血 '+(e.r+e.lv)+'%'][e.a]:'')+runeInfo(e)}
-let viewSlot=0;function inspect(i){viewSlot=i;let e=S.eq[i],n=e.lv+1;show(12,'已装备 · '+slots[i],row(si[i],item(e),desc(e),'')+'<p class="entry">钢锭 '+S.res[3]+'　金币 '+S.gold+'</p>'+ (n>10?'已满级':button('强化 · '+n+' 钢锭 + '+(n*30)+' 金币','enhance('+i+')','primary full'))+'<hr>'+button(S.locked[i]?'已锁定 · 解除锁定':'锁定此栏位','lockSlot('+i+')','full')+'<hr>'+button('更换装备','openTab(1)','full'))}
+let viewSlot=0;function inspect(i){viewSlot=i;let e=S.eq[i],n=e.lv+1;show(12,'已装备 · '+slotName(e),look(S.eq)+row(ei(e),item(e),desc(e),'')+'<p class="entry">钢锭 '+S.res[3]+'　金币 '+S.gold+'</p>'+ (n>10?'已满级':button('强化 · '+n+' 钢锭 + '+(n*30)+' 金币','enhance('+i+')','primary full'))+'<hr>'+button(S.locked[i]?'已锁定 · 解除锁定':'锁定此栏位','lockSlot('+i+')','full')+'<hr>'+button('更换装备','openTab(1)','full'))}
 function enhance(i){let n=S.eq[i].lv+1;if(n>10||S.res[3]<n||S.gold<n*30)return toast('需要更多钢锭或金币');S.res[3]-=n;S.gold-=n*30;S.eq[i].lv++;update();inspect(i)}
 function openTab(k){
 let html='',j=k-3
 if(!k){closeTab();return}
-if(k===1)html=button('挂机自动换装 · '+(S.smart?'开启':'关闭'),'toggleSmart()',S.smart?'full on':'full')+button(S.protect?'流派优先 · 保护独有铭文':'属性优先 · 允许替换铭文','priority()','route')+'<hr><div class="row">'+button('一键择优','best()','primary')+button('卖出普通装备','sell()')+'</div><p class="sub entry">点击上方切换策略。流派优先保留生效的独有铭文，属性优先只看战斗属性。点击已穿戴装备可锁定栏位。满包优先卖低分重复品。</p>'+ (S.bag.map(e=>row(si[e.slot],'<span style="color:'+rare[e.r]+'">'+item(e)+'</span>',desc(e)+'<br>穿戴中　'+desc(S.eq[e.slot]),'<div style="min-width:82px">'+button('装备','wear('+e.id+')')+'<br>'+button('卖 '+price(e),'sell('+e.id+')')+'</div>')).join('')||'<p class="entry">击败怪物有机会拾取装备，首领必掉稀有或更高品质。</p>')
+if(k===1)html=look(S.eq)+button('挂机自动换装 · '+(S.smart?'开启':'关闭'),'toggleSmart()',S.smart?'full on':'full')+button(S.protect?'流派优先 · 保护独有铭文':'属性优先 · 允许替换铭文','priority()','route')+'<hr><div class="row">'+button('一键择优','best()','primary')+button('卖出普通装备','sell()')+'</div><p class="sub entry">点击上方切换策略。流派优先保留生效的独有铭文，属性优先只看战斗属性。点击已穿戴装备可锁定栏位。满包优先卖低分重复品。</p>'+ (S.bag.map(e=>row(ei(e),'<span style="color:'+rare[e.r]+'">'+item(e)+'</span>',desc(e)+'<br>穿戴中　'+desc(S.eq[e.slot]),'<div style="min-width:82px">'+button('试穿','preview('+e.id+')')+'<br>'+button('装备','wear('+e.id+')')+'<br>'+button('卖 '+price(e),'sell('+e.id+')')+'</div>')).join('')||'<p class="entry">击败怪物有机会拾取装备，首领必掉稀有或更高品质。</p>')
 if(k===2)html=treePage()
 if(j>=0&&j<5)html='<p>营地同时进行一项工作，远征照常进行。</p><p class="sub">熟练度每 6 级缩短用时，采集每 8 级、加工每 10 级增加产出。缺料时转去采集。</p>'+jobs.map((n,i)=>row(ids[i+3],n+' Lv.'+sk(i)+(S.job===i?' <em>工作中</em>':''),['铁矿','松木','银鱼','3 铁矿 + 1 松木 → 钢锭','1 银鱼 → 烤鱼'][i]+' · '+duration(i)+' 秒<br>现有 '+S.res[i]+'　熟练 '+S.skill[i]+' / '+4*sk(i)**2,button(S.job===i?'继续':'开始','assign('+i+')',i===j?'primary':''))).join('')+'<p class="entry">点击英雄装备消耗钢锭强化。生命低于 45% 时自动吃烤鱼，回复 40%。</p>'
-if(k===8)html='用金币和松木建设营地。'+S.camp.map((v,i)=>row([0,6,14][i],['磨刀石','疗养所','工具房'][i]+' Lv.'+v,['每级攻击 +4','每级击杀恢复 +2','每级采集产量 +1'][i],v>=10?'满级':button(100*(v+1)+' 金币 · '+(v+1)*3+' 木','build('+i+')'))).join('')+row(1,'星尘铸造','3 星尘 + 3 钢锭，随机史诗或传说',button('铸造','forge()'))
+if(k===8)html='用金币和松木建设营地。'+S.camp.map((v,i)=>row([0,6,14][i],['磨刀石','疗养所','工具房'][i]+' Lv.'+v,['每级攻击 +4','每级击杀恢复 +2','每级采集产量 +1'][i],v>=10?'满级':button(100*(v+1)+' 金币 · '+(v+1)*3+' 木','build('+i+')'))).join('')+row(1,'星尘铸造','3 星尘 + 3 钢锭，随机史诗或传说 · '+classes[S.cls]+'专属',button('铸造','forge()'))
 if(k===9)html=S.res.map((v,i)=>row([4,14,15,7,16,1][i],resources[i]+' × '+v,['锻造钢锭','建设、锻造','烹饪原料','强化、铸造','自动恢复生命','首领掉落，用于铸造'][i],button(i===5?'营地':'工作','openTab('+(i===5?8:i+3)+')'))).join('')
 if(k===10)html='<h3>如何远征</h3><p class="entry">每秒自动攻击。每五只野怪出现一只精英，循环出现铁甲（前三轮减伤）、狂暴（半血后双倍伤害）、汲血（吸血）和回声（每三轮额外伤害）。精英必掉精良以上装备。讨伐进度满后挑战首领，或提前开启自动推进。首领交替施招，半血后加速。战术与试炼中可提前设置自动应对。落败后会撤退，保留装备和金币。</p><p class="entry">优先穿上掉落装备，然后伐木建设营地。锻造钢锭可强化装备。通关六地后可开启难度更高的新周目。</p><p class="entry">进度保存在当前浏览器，离开最多结算 8 小时。请避免同时开启多个页面。小窗模式会隐藏侧栏。</p><hr>'+button('导出存档','backup()')+'　<label>导入存档<input type="file" accept=".json" style="width:100px" onchange="restore(this)"></label>'
 show(k,names[k],html)}
@@ -424,40 +455,91 @@ const hood='......kkk/.....kggmk/....kgggmmk/...kggmmmmmk/..kmmkkkggmk/..kmkbboy
 const witch='....kkk/....kppkk/...kupuuuk/..kuuuuyuk/..kkupuuuk/....kuyyyyk/..kkkooooykk/kkppuuuuupppkk/kuukwwvwvwkukk/.kkvwkffkfwk/..kvwtfftwwk/..ksvwffwvsk/...kuyyyuuk/..kpukykuufk/.kpuuktkukk/.kuuyuppuuk/kpuuuuuyuupk/kkyyyoyyyokk/..kkbkkkbk/..kkk..kkk'
 const bow='..kk/..kyk/..kwyk/..kwok/..kw.kk/..kw.ok/..kw.yk/..kw.ok/..kw.kk/..kwok/..kwyk/..kyk/..kk',staff='....w/...ptp/..ptwtp/..uptpu/..kuyuk/...kok/...kyk/...kbk/...kok/...kbk/...kbk/...kok/...kbk/...kbk/...kbk/...kyk/...kkk'
 const shield='.kkkkkkk/kyyyyyyyk/kyrryrryk/kydyyyryk/kydryrdyk/.kydydyk/..kyyyk/...kyk/....k'
-function actor(i,x,y,z,swing=false){
-if(i===1){sprite('yw.yw/.b..b/..bb/..bb',x-z,y+7*z,z)}
-sprite([knight,hood,witch][i],x,y-(i===2?z:0),z,{f:'#ffc698'})
-if(!i)sprite(shield,x-z*3,y+10*z,z)
-sprite([sword,bow,staff][i],x+z*(swing?12:10),y+z*([swing?6:3,5,1][i]),z)}
+const kitArt=[
+[[sword,'.......kkk/......kwwk/.....kwwvk/....kwwvsk/...kwwvsk/.kkwwvsk/.ykwvsk/..yyyk/..kyyyk/.bk..kk/ok','....kk/..kkwwkk/.kwwvvwkk/kwwvyvvwk/kwvykkswk/kvyk..kk/.yo/...b/..b/.ok'],
+['..kk..kk/.kwvkkvwk/kwvvvvvvwk/ksvsyysvsk/.ksvvvvsk/..ksvvsk/..kyyyyk/..kkkkkk','kk..kk..kk/kwkkwwkkwk/kwwvwwvwwk/kvvyyyyvvk/.kkvyvvkk/..kvyyvk/..kvyvvk/..kkkkkk','..kkkkkk/.kyvvvvyk/kvyvyvyvvk/kkvyvyvykk/..kyvyvk/..kvyvyk/..kyvyvk/..kkkkkk'],
+['..krrrk/.krddkk/..kvwwwk/.kvvvvsvk/.kkkkkkkk/.kvtktkvk/..ksvvkk','w...k...w/wv.kyk.vw/.wvyy yvw/.kvwwwwvk/.kssssssk/.kvtktkvk/..ksvvkk','w.......w/wv.kkk.vw/kwvyyyvwk/.kwvsvwk/.kkkkkkk/.ktkktkk/..kvvvk'],
+[shield,'..kkkkk/.kyyyyyk/kyrrdrryk/kyrwwrryk/kydwywd yk/kyrwwrryk/kyrrdrryk/.kyyyyyk/..kkkkk','kkkkkkkkk/kyyyyyyyk/kyrryrryk/kydyyy dyk/kyrryrryk/kydryrdyk/kyrryrryk/kydryrdyk/kyyyyyyyk/kkkkkkkkk']],
+[[bow,'..yyk/...kyk/...w.ok/...w..ok/...w..yk/...w..ok/...w..ok/...w..ok/...w..yk/...w..ok/...w.ok/...kyk/..yyk','.....k/....kyk/.k..koko/..kkoyyyk/...kykkk/..kyk..k/.kobk..kk/kbk..kk/kk....k'],
+['.kk...kk/kbgkkkgbk/kogggggok/.kbyygbk/.kggbygk/.kmgggbk/.kyyyybk/..kkkkk','..kk..kk/.kbgkkgbk/kbooyyoobk/kkbboyybkk/..kybybk/..kbkyyk/..kybybk/..kkkkkk','..kk..kk/.kggkkggk/kmgmggmgmk/.kgmgmgmk/..kmggmk/..kgmgmk/..kkyykk'],
+['...kkk/..kggmk/.kgggmmk/kmgkkkkmk/kmk...kmk/kk.....kk','w..g...g/wgwg..yg/.wgg.yg/..wyyyk/..kggmk/..kkkkk','k......k/kvk..kvk/kvvkkvvk/kvtvv tvk/.kvwwvk/.kks skk'],
+['w.w.w/y.y.y/.bbb/.kyyk/.kbok/.kbok/.kbok/..kk','w/gw..w/.gwgg/..wg..g/...ggg/...kg/....k','....kk/...kgk/..kgmk/.kggmk/.kmgmk/kggmmk/kgkmk/kk.k']],
+[[staff,'...ww../..wp..w/.wp...p/.wp..wp/..wppp/...kyk/...kok/...kbk/...kbk/...kyk/...kbk/...kbk/...kok/...kbk/...kbk','...t.w/.p..t/..kk.kk/kwyykyywk/kwppkppwk/kwwyk ywwk/kwwpkpwwk/.kkkykkk/....p'],
+['..kk..kk/.kppkkppk/kpuyyyyupk/kukyppy kuk/..kpuupk/.kupyy puk/kppuyyuppk/kkkkkkkkkk','..kk..kk/.kkykkykk/kpuuyyuupk/kkuywwyukk/..kyppyk/.kuyppyuk/kuyyyyyyuk/kkkkkkkkkk','..kk..kk/.kwwkkwwk/kwpvttvpwk/kkvwppwvkk/..kpttpk/.kvwt twvk/kwppwwppwk/kkkkkkkkkk'],
+['...kk/...kpk/..kupk/..kuppk/..kyyyk/kkpppppkk/kkkkkkkkk','....w/.w.ptp.w/.kpyt ypk/..kyyyk/..kkkkk','p.......p/wp.....pw/.wp.t.pw/..ptwtp/..kyyyk'],
+['..w/.ptp/ptwtp/.ptp/..p','w/wp..w/.wppw/.ptpw/..wp..w/..ptppw/...wtp/....w','..tttt/.t....t/t......t/t..wt..t/.t....t/..tttt']]]
+for(let kit of kitArt)for(let art of kit)for(let j=0;j<art.length;j++)art[j]=art[j].replaceAll(' ','')
+const dyes=[['#d2d6e8','#757b9d','#b44343'],['#96f598','#368379','#e1a33b'],['#92e8ff','#467ecf','#69bbeb'],['#e5a3ff','#924ac3','#e872c4'],['#fff09c','#d66b24','#fc523c']]
+function tint(e){
+if(!e||!e.r&&!e.t&&!e.lv)return {}
+let [hi,mid,accent]=dyes[e.r],tone=['#ff7a53','#8fbfff','#ffcf61','#9ffceb','#fc683d','#de94ff','#fffbb5'][Math.min(6,e.t||0)]
+let dark=['#484462','#1a5558','#233f83','#531c78','#8c3224'][e.r]
+return {v:mid,s:dark,w:'#fff9df',g:hi,m:mid,p:hi,u:dark,r:mid,d:dark,y:e.lv>=4?'#fffdeb':hi,b:dark,o:tone,t:'#99ffff'}}
+const kitIcons=new Map()
+function ei(e){
+let key=[e.owner,e.slot,e.model,e.r,Math.min(6,e.t||0),Math.min(4,e.lv)].join(':')
+if(!kitIcons.has(key)){
+let data=kitArt[e.owner][e.slot][e.model],rows=data.split('/'),a=can(36,36),z=Math.floor(34/Math.max(rows.length,...rows.map(r=>r.length)))
+c=a.getContext('2d');sprite(data,Math.floor((36-Math.max(...rows.map(r=>r.length))*z)/2),Math.floor((36-rows.length*z)/2),z,tint(e));c=ctx
+kitIcons.set(key,imgs.push(a.toDataURL())-1)}
+return kitIcons.get(key)}
+function actor(i,x,y,z,swing=false,eq=null){
+const draw=(slot,dx,dy)=>sprite(kitArt[i][slot][eq?.[slot].model||0],x+dx*z,y+dy*z,z,tint(eq?.[slot]))
+let head=eq?.[2],body=eq?.[1],hand=eq?.[0],back=eq?.[3]
+if(i===1)draw(3,-3,8)
+if(i===2){draw(3,-4,8);if(back?.model===2)draw(3,8,1)}
+let base=[knight,hood,witch][i].split('/')
+for(let n=0;n<base.length;n++){
+let top=n<[4,5,8][i],face=!top&&n<[10,10,12][i]
+sprite(base[n],x,y+(n-(i===2?1:0))*z,z,{f:'#ffc698',...(face?{}:tint(top?head:body))})}
+if(head?.model)draw(2,[3,1,2][i],i===2?1:-1)
+if(body?.model)draw(1,2,10)
+if(!i)draw(3,-3,10)
+let dx=swing?12:10,dy=[swing?6:3,5,1][i]
+if(hand?.model===2)dy=i?7:4
+draw(0,dx,dy)
+for(let k=0;k<4;k++)if(eq?.[k]&&eq[k].r>=3){
+let u=x+[dx+4,7,7,-1][k]*z,v=y+[dy+2,13,0,9][k]*z
+box(u-z,v,z*3,z,rare[eq[k].r]);box(u,v-z,z,z*3,rare[eq[k].r]);box(u,v,z,z,'#fff')}}
+
 const themes=['#ffad72','#7ff3ae','#d5a3ff']
-function cardArt(i){
+function cardArt(i,eq=null){
 let el=can(54,54);c=el.getContext('2d')
 let g=c.createLinearGradient(0,0,0,54);g.addColorStop(0,['#421e38','#082e38','#241449'][i]);g.addColorStop(.72,['#c75439','#20846c','#754acb'][i]);g.addColorStop(1,'#15111f');box(0,0,54,54,g)
 orb(27,22,17,themes[i]+'57');orb(27,22,15,themes[i]+'66')
 for(let j=0;j<55;j++){let x=(j*47)%54,y=(j*j*7+9*j)%43;box(x,y,1,1,themes[i])}
 for(let j=0;j<54;j+=3)box(j,42-Math.abs(j-27)*.26-(j*7)%6,3,20,'#1b132968')
 box(0,46,54,9,'#171427');box(5,46,44,1,themes[i]);box(10,48,33,1,'#473752')
-actor(i,i===0?12:11,8,2)
+actor(i,i===0?12:11,8,2,false,eq)
 c=ctx;return el.toDataURL()}
-const portraits=[0,1,2].map(cardArt)
-function portrait(i){return '<img class="portrait" src="'+portraits[i]+'" alt="">'}
+const looks=new Map()
+function portrait(i,eq=fresh?null:i===S.cls?S.eq:S.vault[i]?.eq){
+let k=i+'|'+(eq?eq.map(e=>[e.model,e.r,e.t||0,e.lv].join('.')).join(':'):'')
+if(!looks.has(k)){if(looks.size>=32)looks.clear();looks.set(k,cardArt(i,eq))}
+return '<img class="portrait" src="'+looks.get(k)+'" alt="'+classes[i]+'">'}
+function look(eq){return '<div class="flex dressing">'+portrait(S.cls,eq)+'<div><b>'+classes[S.cls]+' · 专属装备</b><br>'+eq.map(slotName).join(' · ')+'<br><small>转职后由该职业独立保管</small></div></div>'}
+function preview(id){
+let e=S.bag.find(o=>o.id===id);if(!e)return openTab(1)
+let set=S.eq.slice();set[e.slot]=e
+show(17,'试穿 · '+item(e),'<div class="tryon">'+[S.eq,set].map((q,k)=>'<div>'+portrait(S.cls,q)+'<br><b>'+(k?'试穿':'当前')+'</b><p>'+item(q[e.slot])+'</p><small>'+desc(q[e.slot])+'</small></div>').join('')+'</div><hr><div class="row">'+button('返回背包','openTab(1)')+button('穿戴此件','fit('+id+')','primary')+'</div>')}
+function fit(id){if(!S.bag.some(e=>e.id===id)){toast('装备已被自动处理');return openTab(1)}wear(id);openTab(1)}
 let choice=0
 function classCards(first=false){return '<div class="flex picks cast">'+classes.map((name,i)=>'<button style="--tone:'+themes[i]+'" class="'+(i===(first?choice:S.cls)?'chosen':'')+'" onclick="'+(first?'chooseClass':'change')+'('+i+')">'+portrait(i)+'<strong>'+name+'</strong><small>'+['盾返 · 圣印','连射 · 陷阱','爆燃 · 召星'][i]+'</small></button>').join('')+'</div>'}
 function chooseClass(i){
 choice=i
 show(15,'暮钟远征 · 选择职业','<div class="opening"><small>D U S K B O U N D</small><h2>谁将踏入暮色林地？</h2></div>'+classCards(true)+'<div class="entry"><b>'+['坚守　护甲 +3','疾风　暴击率 +20%','星爆　每第三击造成 230% 伤害'][i]+'</b><p>'+['以盾承伤，抓住反击的机会。也可以消耗生命换来连续斩击。','射出分裂箭，或在敌人脚下埋雷。擅长压制对手出招。','用火种引爆星火、冻结敌人，或召来群星持续追击。'][i]+'</p></div><p class="entry sub">首次选择从 1 级出发，之后转职将回到 0 级。</p>'+button('以'+classes[i]+'身份出发','beginClass()','primary full')+'<p style="margin-top:12px"><label class="sub">导入旧存档　<input style="max-width:145px" type="file" accept=".json" onchange="restore(this)"></label></p>')}
-function beginClass(){if(!fresh)return;fresh=false;stamp=Date.now();S.cls=choice;S.hp=stats().h;log(classes[choice]+'踏入暮色林地');closeTab();update()}
+function beginClass(){if(!fresh)return;fresh=false;stamp=Date.now();S.cls=choice;S.eq.forEach(e=>suit(e,choice));S.hp=stats().h;log(classes[choice]+'踏入暮色林地');closeTab();update()}
 function change(i){
 if(i===S.cls)return
 if(S.run||S.boss)return toast('请先结束试炼或首领战')
-show(16,'确认转职','<div class="flex">'+portrait(i)+'<h2>'+classes[S.cls]+' → '+classes[i]+'</h2></div><div class="entry"><b>等级 '+S.lv+' → 0　经验归零</b><p>清空各职业技能加点，升级后重新获得技能点。返回暮色林地，重置本区讨伐进度并关闭自动推进。</p></div><p class="entry sub">保留装备、材料、金币、营地、生活技能与已解锁地区。自动换装按新职业重新评估。</p><div class="row">'+button('取消','openTab(2)')+button('确认转职并清零','resetClass('+i+')','primary')+'</div>')}
+show(16,'确认转职','<div class="flex">'+portrait(i)+'<h2>'+classes[S.cls]+' → '+classes[i]+'</h2></div><div class="entry"><b>等级 '+S.lv+' → 0　经验归零</b><p>清空各职业技能加点，升级后重新获得技能点。返回暮色林地，重置本区讨伐进度并关闭自动推进。</p></div><p class="entry sub">装备、背包与锁定栏位由各职业独立保管，转回时恢复。材料、金币、营地、生活技能与已解锁地区共享。</p><div class="row">'+button('取消','openTab(2)')+button('确认转职并清零','resetClass('+i+')','primary')+'</div>')}
 function resetClass(i){
 if(S.run||S.boss||i===S.cls){openTab(2);return}
-S.lv=S.xp=S.zone=S.stage=S.chain=0;S.auto=false;S.cls=i;S.trees=[[0,0,0],[0,0,0],[0,0,0]]
+S.lv=S.xp=S.zone=S.stage=S.chain=0;S.auto=false;switchKit(i);S.trees=[[0,0,0],[0,0,0],[0,0,0]]
 resetFoe();if(S.smart)best(true);S.hp=stats().h;log('转职为 '+classes[i]+' · 重新修行');closeTab();update()}
 
 function assign(i){if(S.job!==i){S.job=i;S.work=0;log('开始'+jobs[i])}update();closeTab()}
-function swap(idx){let e=S.bag[idx],o=S.eq[e.slot];o.id=++S.uid;S.bag[idx]=o;S.eq[e.slot]=e}
+function swap(idx){if(S.bag[idx]?.owner!==S.cls)return;let e=S.bag[idx],o=S.eq[e.slot];o.id=++S.uid;S.bag[idx]=o;S.eq[e.slot]=e}
 function wear(id){let i=S.bag.findIndex(e=>e.id===id);if(i>=0)swap(i);S.hp=Math.min(S.hp,stats().h);update()}
 function sell(id){S.bag=S.bag.filter(e=>{if(id?e.id!==id:e.r||e.lv)return true;S.gold+=price(e);return false});update()}
 function build(i){let n=S.camp[i]+1;if(n>10||S.gold<n*100||S.res[1]<3*n)return toast('金币或松木不足');S.gold-=100*n;S.res[1]-=3*n;S.camp[i]++;update()}
