@@ -4,6 +4,9 @@
 @media(max-width:1100px){.grid{grid-template-columns:155px minmax(0,1fr) 240px;padding:14px;gap:10px}nav{padding:6px}.pad,.strip{padding:12px}.gear{gap:4px}}
 @media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr) 250px}nav{grid-column:1/-1;display:flex;overflow:auto;scrollbar-width:thin}nav button{white-space:nowrap;width:auto}nav p,nav hr,nav small,nav .foot{display:none}}
 @media(max-width:700px){.grid{display:flex;flex-direction:column;padding:8px}header{height:58px}h1{font-size:18px}h1 small,.extra{display:none}header .flex{gap:5px}.stack{gap:10px}.stage .row{font-size:12px;padding:6px 3% 12px}.stage .row>div{width:41%}.stage small{font-size:10px}.tile{height:70px}.tile span{padding:6px;font-size:12px}.tiles{gap:6px}.strip{font-size:13px}.strip button,header button{padding:7px 9px}.entry{font-size:13px}h2{font-size:16px}nav button{padding:5px 9px}.log{height:160px}}
+
+.picks button{flex:1;padding:8px 2px;font-size:13px}.picks img{display:block;margin:auto;width:34px;height:34px}.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.branches>div{display:grid;grid-template-rows:auto repeat(3,1fr);gap:15px;text-align:center}.branches h3{color:#e3cbff}.branches button{position:relative;display:block;width:100%;padding:9px 6px;background:#151525;opacity:1;color:#9794ac}.branches button:before{content:'';position:absolute;bottom:100%;left:50%;height:16px;border-left:2px solid #504763}.branches .lit{border-color:#559787;background:#183536;color:#72eab2}.branches .next{color:var(--gold);border-color:#d09d56;background:#382f31}.branches small{display:block;line-height:1.45;margin-top:4px}.branches .lit small,.branches .next small{color:#deddea}.route{padding:8px 12px;border-radius:6px;background:#302940;color:#e8d6ff;width:100%;margin-top:10px}.gear button.mark{box-shadow:inset 0 -3px #b488ff}.entry button{padding:7px}.entry .flex{min-width:0}.gear button.fixed{border-style:dashed}#modal:has(.branches){width:min(590px,96vw)}@media(max-width:520px){#body{padding:10px}.branches{gap:5px}.branches button{padding:7px 3px;font-size:13px}.picks{gap:4px}}
+@media(max-width:350px){#logo{display:none}header h1{font-size:16px;letter-spacing:1px}header button{padding:5px;font-size:12px}header{padding:0 6px}.strip{padding:9px}}
 </style>
 <header><div class="flex"><span id="logo"></span><h1>暮钟远征<small>DUSKBOUND</small></h1></div><div class="flex"><small class="extra" id="save"></small><b id="money"></b><button id="mini" onclick="compact()">小窗模式</button><button class="icon" onclick="openTab(10)" aria-label="设置" id="settings"></button></div></header>
 <div class="grid"><nav id="nav"></nav><main class="stack">
@@ -74,17 +77,136 @@ for(let x of [61,339]){box(x-1,117,3,23,'#734030');box(x-4,115,9,4,'#190f21');fo
 for(let j=0;j<42;j++)box((j*97+t*6)%400,80+Math.sin(t+j)*6+(j*47)%87,1,1,j%3?'#ffed88':'#ffa454')
 let x=107+(hit>t?13:0),y=118+Math.round(Math.sin(t*4)),z=S.boss?5:3,X=265+(hurt>t?-12:0)
 for(let a of [x+15,X+6*z])box(a-24,155,50,4,'#160e24aa')
-sprite(knight,x,y,2,[{},{r:'#45cc92',d:'#24757d'},{r:'#d08af9',d:'#7846bb'}][S.cls]);sprite(sword,x+20,y+(hit>t?11:4),2)
+sprite(knight,x,y,2,[{},{r:'#45cc92',d:'#24757d'},{r:'#d08af9',d:'#7846bb'}][S.cls]);sprite([sword,'..kk/..kwk/..koyk/..k.ko/..k..yk/..k..ok/..k..yk/..k.ko/..koyk/..kwk/..kk','...p/...t/..ptp/.kpppk/..kok/..kyk/..kbk/..kbk/..kok/..kbk/..kbk/..kbk/..kbk'][S.cls],x+20,y+(S.cls===2?-3:hit>t?11:4),2)
+if(S.shield){for(let j=0;j<21;j++)box(x+33+Math.sin(j*.155)*5,y+10+j,2,2,'#96fcff')}
+if(S.cls===2)for(let j=0;j<S.stars;j++)orb(x+14+22*Math.cos(t*4+j*2),y+4+6*Math.sin(t*4+j*2),2,'#ffde89')
 if(S.boss)sprite('y...y...y/yy.yyy.yy/yyyyyyyyy/ooooooooo',X+z,150-(beasts[i].split('/').length+4)*z,z)
 sprite(beasts[i],X,156-beasts[i].split('/').length*z+Math.round(Math.sin(t*5)*2),z,{g:hurt>t?'#fff2cd':['#89eb66','#a8dfff','#ffbc51','#fe85d3','#ff6a30','#ac84ff'][i],m:colors[i][3]})
-if(hit>t){for(let j=0;j<28;j++)box(X+j*2,153-j,7,2,'#fff5a4');box(x+43,138,X-x-34,2,['#fff1ab','#6effc8','#dd8bff'][S.cls])}
+if(until>performance.now()&&!S.paused){ctx.font='bold 9px sans-serif';ctx.textAlign='center';let w=ctx.measureText(banner).width;box(193-w/2,89,w+14,15,'#151020dd');ctx.fillStyle='#ffde8b';ctx.fillText(banner,200,100);ctx.textAlign='left'}
+if(hit>t){
+if(S.cls===0){for(let j=0;j<28;j++){box(X+j*2,153-j,7,2,'#fff5a4');if(tree()[2])box(X+j*2,120+j,5,2,'#ff6076')}if(tree()[1])orb(X+12,112,3,'#fff79d')}
+if(S.cls===1){for(let j=0;j<(tree()[0]?3:1);j++){let u=X-20-(hit-t)*460-j*9,v=136+(j===1?-7:j===2?7:0);box(u,v,32,1,'#74ffc6');box(u+29,v-1,5,3,'#fdffaa')}if(tree()[1])for(let j=0;j<16;j++)box(X+j*3,158,2,-j%5-2,'#eeac68')}
+if(S.cls===2){for(let j=0;j<13;j++){orb(X-5-(hit-t)*550-j*4,135+Math.sin(t*25+j*.5)*6,Math.max(1,6-j),tree()[0]?'#ff9958':tree()[1]?'#84e5ff':'#df98ff')}orb(X-5-(hit-t)*550,135+Math.sin(t*25)*6,3,'#fffce5')}
+}
 fx=fx.filter(f=>f.end>t);for(let f of fx){ctx.font='bold 11px monospace';ctx.fillStyle='#180e26';ctx.fillText(f.txt,f.x+1,f.y+1+24*(f.end-t));ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y+24*(f.end-t))}
 }
 
-const key='duskbound_v1',jobs=['采矿','伐木','钓鱼','锻造','烹饪'],resources=['铁矿','松木','银鱼','钢锭','烤鱼','星尘'],names=['远征','装备背包','职业','采矿','伐木','钓鱼','锻造','烹饪','营地建设','材料仓库','设置与说明'],ids=[0,9,17,4,14,15,7,16,1,2],classes=['守誓骑士','逐风游侠','星火术士'],slots=['长剑','胸甲','指环','护符'],si=[0,12,13,9],rank=['普通','精良','稀有','史诗','传说'],rare=['#ccc9df','#66e29e','#7dbbff','#cf90ff','#ffc65c'],aff=['猛攻','坚韧','会心','汲取']
+const key='duskbound_v1',jobs=['采矿','伐木','钓鱼','锻造','烹饪'],resources=['铁矿','松木','银鱼','钢锭','烤鱼','星尘'],names=['远征','装备背包','技能树','采矿','伐木','钓鱼','锻造','烹饪','营地建设','材料仓库','设置与说明'],ids=[0,9,17,4,14,15,7,16,1,2],classes=['守誓骑士','逐风游侠','星火术士'],slots=['长剑','胸甲','指环','护符'],si=[0,12,13,9],rank=['普通','精良','稀有','史诗','传说'],rare=['#ccc9df','#66e29e','#7dbbff','#cf90ff','#ffc65c'],aff=['猛攻','坚韧','会心','汲取']
 const start=()=>({zone:0,max:0,stage:0,cleared:0,cls:0,lv:1,xp:0,hp:106,gold:30,kills:0,eq:[0,1,2,3].map((slot)=>({slot,r:0,p:1,a:slot,lv:0})),bag:[],res:[0,0,0,0,3,0],job:0,work:0,skill:[0,0,0,0,0],camp:[0,0,0],auto:false,paused:false,logs:[],time:Date.now(),turn:0,boss:false,foe:35,cycle:0,uid:0})
 let S=start(),tab=-1,quiet=false,dirty=true,notice,stamp=Date.now(),busy=false
 try{let data=JSON.parse(localStorage.getItem(key));if(data)S=data}catch{}
+const paths=[
+['铁壁','架盾|每次受击格挡一半伤害','盾返|格挡后反击，附加护甲伤害','震地|每两次盾返打断一次敌方出手','棱镜盾|格挡时反射拦下的伤害','誓约|格挡时为下次受击留下一层屏障'],
+['裁决','刻罪|普攻叠圣印，三印引爆','处刑|引爆后斩杀低于 15% 生命的目标','余律|引爆后保留一印','双生印|暴击额外刻下一印','赦免|引爆时治疗最大生命的 6%'],
+['血誓','燃血|消耗当前生命的 4% 追加血刃','回流|每第三刀收回本轮献出的血','绝境|半血以下不再耗血，改为连斩','血釜|献血时积累等量屏障','血月|每三刀把献血总量化为一次爆发'],
+['连弩','双矢|每次攻击追加一支轻箭','穿杨|暴击时追加一轮轻箭','残响|每三轮同时放出前两轮的轻箭','蜂群|轻箭分裂成三枚细针','回弦|每四轮回放本轮全部轻箭'],
+['猎场','布雷|第一箭埋雷，每隔两轮引爆再埋','绊索|每次爆炸取消下一次敌方攻击','连环|爆炸后追加一次余震','急火|埋雷改为下一轮引爆','毒烟|爆炸后留下持续毒雾'],
+['鹰眼','瞄准|每第三箭改为必暴蓄力箭','追猎|蓄力箭后猎鹰俯冲','绝射|蓄力箭命中残血目标时再射一箭','夜枭|蓄力箭挂上持续流血','风眼|蓄力时闪避下一击'],
+['焚星','火种|命中点燃目标，逐轮叠加至四层','熔爆|星爆消耗火种引发爆燃','复燃|爆燃后留两层火种','焦土|点燃时额外叠一层','焰心|火种达到三层时召出火灵追加一击'],
+['冰镜','凝霜|每四轮冻结敌人，阻止下一次出手','碎冰|冻结时追加冰锥','冰川|碎冰后获得最大生命 10% 的屏障','冷月|冻结周期缩短为三轮','霜环|冻结时抽取敌人的热量治疗自身'],
+['星界','引力|每次星爆召唤一颗星，持续追击，最多三颗','星落|集满三星时坠落并清空','轮回|坠落后返还一颗星','双子|星爆同时召唤两颗星','星轨|每次星爆后下一轮重放星爆']
+].map(a=>[a[0],...a.slice(1).map(v=>v.split('|'))])
+const gates=[1,3,6,10,15],points=()=>gates.filter(n=>S.lv>=n).length,tree=()=>S.trees[S.cls],left=()=>points()-tree().reduce((s,n)=>s+n,0),pathOf=r=>Math.floor(r/2)
+function migrate(o){
+if(!Number.isInteger(o.cls)||o.cls<0||o.cls>2)throw Error()
+if(!Array.isArray(o.trees)||o.trees.length!==3||!o.trees.every(t=>Array.isArray(t)&&t.length===3&&t.every(n=>Number.isInteger(n)&&n>=0&&n<=3)&&t.reduce((a,b)=>a+b,0)<=gates.filter(n=>o.lv>=n).length))o.trees=[[0,0,0],[0,0,0],[0,0,0]]
+o.protect=o.protect!==false;o.smart=o.smart!==false;o.locked=[0,1,2,3].map(i=>o.locked?.[i]===true)
+for(let e of [...o.eq,...o.bag])if(!Number.isInteger(e.rune)||e.rune<0||e.rune>=18)delete e.rune
+o.changes=Number.isSafeInteger(o.changes)?o.changes:0
+for(let k of ['shield','blood','mark','shots','burn','stars','stun','echo','resist'])if(!Number.isFinite(o[k])||o[k]<0)o[k]=0
+return o}
+S=migrate(S)
+function clearFight(){S.shield=S.blood=S.mark=S.shots=S.burn=S.stars=S.stun=S.echo=S.resist=0}
+function active(r){return r!=null&&Math.floor(r/6)===S.cls&&tree()[pathOf(r)%3]>0}
+function runeInfo(e){if(e.rune==null)return '';let p=paths[pathOf(e.rune)],v=p[4+e.rune%2];return '<br><span style="color:'+(active(e.rune)?'#6deabe':'#cbaddf')+'">◆ '+v[0]+' · '+p[0]+(active(e.rune)?' 已激活':' 未激活')+'</span><br>'+v[1]}
+function strike(a){
+let [l,m,r]=tree(),k=S.cls,t=S.turn+1,has=n=>S.eq.some(e=>e.rune===k*6+n),aim=k===1&&r&&t%3===0,crit=aim||rand(100)<a.crit,
+base=a.a*(.9+Math.random()*.2)*(crit?1.9:1),damage=base,labels=[]
+function extra(label,v){labels.push(label);damage+=v}
+function guard(v){S.shield=Math.min(Math.ceil(a.h*.35),S.shield+Math.ceil(v))}
+function heal(v){S.hp=Math.min(a.h,S.hp+Math.round(v))}
+if(k===0){
+if(m){S.mark+=crit&&has(2)?2:1
+if(S.mark>=3){extra('裁决',1.8*a.a);S.mark=m===3?1:0;if(has(3))heal(a.h*.06);if(m>=2&&S.foe-damage<hpMax()*.15)damage=Math.max(S.foe,damage)}}
+if(r){let free=r===3&&S.hp<a.h*.5,cost=free?0:Math.min(S.hp-1,Math.ceil(S.hp*.04));S.hp-=cost;S.blood+=cost
+extra(free?'双斩':'血刃',free?a.a:a.a*.42+cost*.6);if(has(4))guard(cost)
+if(t%3===0){if(r>=2)heal(S.blood);if(has(5))extra('血月',S.blood*2);S.blood=0}}
+}else if(k===1){
+if(l){let n=1+(l>=2&&crit?1:0)
+if(t%3===0){if(l===3)n+=S.shots;S.shots=0}else S.shots+=n
+if(has(1)&&t%4===0)n*=2
+extra('箭雨×'+n*(has(0)?3:1),a.a*n*(has(0)?.54:.34))}
+if(m){if(t>1&&(has(2)||t%2===1)){extra('陷阱',a.a*1.15);if(m>=2)S.stun=1;if(m===3)extra('余震',a.a*.65)}
+if(has(3)&&t>=(has(2)?2:3))extra('毒雾',a.a*.3)}
+if(aim){labels.push('狙击');if(r>=2)extra('鹰袭',a.a);if(r===3&&S.foe-damage<hpMax()*.4)extra('追射',base);if(has(5))S.stun=1}
+if(r&&has(4)&&t>=3)extra('流血',a.a*.4)
+}else{
+let nova=t%3===0
+if(nova)extra('星爆',base*1.3)
+if(l){S.burn=Math.min(4,S.burn+(has(0)?2:1));extra('燃烧×'+S.burn,S.burn*a.a*.15)
+if(S.burn>=3&&has(1))extra('火灵',a.a*.6)
+if(nova&&l>=2){extra('爆燃',S.burn*a.a*.38);S.burn=l===3?2:0}}
+if(m&&t%(has(2)?3:4)===0){S.stun=1;extra('冰封',m>=2?a.a*1.4:0);if(m===3)guard(a.h*.1);if(has(3))heal(a.h*.08)}
+if(r){if(S.echo){extra('星轨',base*2.3);S.echo=0}
+if(nova){S.stars=Math.min(3,S.stars+(has(4)?2:1));if(has(5))S.echo=1}
+if(S.stars)extra('追星×'+S.stars,S.stars*a.a*.28)
+if(S.stars===3&&r>=2){extra('星落',a.a*4);S.stars=r===3?1:0}}
+}
+if(!quiet&&labels.length)flash(labels.join(' · '))
+return [Math.max(1,Math.round(damage)),crit]}
+function defend(a,dmg){
+if(S.stun&&!S.resist){S.stun=0;S.resist=1;flash('打断');return 0}
+S.stun=0;S.resist=0
+let n=S.cls===0?tree()[0]:0,absorb=Math.min(dmg,S.shield);S.shield-=absorb;dmg-=absorb
+if(n){let block=Math.ceil(dmg/2);dmg-=block
+let counter=(n>=2?Math.ceil(a.a*.7+a.d*1.5):0)+(S.eq.some(e=>e.rune===0)?block:0)
+if(S.eq.some(e=>e.rune===1))S.shield=Math.ceil(a.h*.06)
+if(n===3&&S.turn%6===4)S.stun=1
+S.foe-=counter;flash(counter?'盾返 '+counter:'架盾')}
+return dmg}
+let banner='',until=0
+function flash(txt){if(quiet)return;let now=performance.now();banner=(until>now?banner+' · ':'')+txt;until=now+880}
+
+function treePage(){
+let p=left(),c=S.cls
+return '<div class="flex picks">'+classes.map((name,i)=>button(ic([17,14,9][i])+name,'change('+i+')',i===c?'on':'')).join('')+'</div><p class="entry">'+['坚守 · 护甲提高 3 点','疾风 · 暴击率提高 20%','星爆 · 每第三击造成 230% 伤害'][c]+'<br><small>等级 1 / 3 / 6 / 10 / 15 各得一点，三职业独立分配。</small></p><div class="row entry"><b>可用 '+p+' / '+points()+' 点</b>'+button('免费重置','learn(-1)')+'</div><div class="branches">'+tree().map((v,i)=>{
+let path=paths[3*c+i]
+return '<div><h3>'+path[0]+'</h3>'+path.slice(1,4).map(([n,d],j)=>'<button class="'+(j<v?'lit':j===v&&p?'next':'')+'" '+(j===v&&p?'onclick="learn('+i+')"':'disabled')+'><strong>'+n+(j<v?' ✓':j===v&&p?' ＋':'')+'</strong><small>'+d+'</small></button>').join('')+'</div>'}).join('')+'</div><p class="entry sub">从上往下点亮，可跨列混搭。转职或洗点会清空战斗蓄力。稀有及以上装备可掉落以下铭文，同名只触发一次。敌人被打断后，下一次攻击免疫控制。</p>'+tree().map((v,i)=>{let path=paths[3*c+i];return '<div class="entry"><b>'+path[0]+'</b>'+path.slice(4).map(([n,d],j)=>'<p><span style="color:#c6a7ff">'+n+'</span> · '+d+(S.eq.some(e=>e.rune===6*c+2*i+j)?'<em> 已穿戴</em>':'')+'</p>').join('')+'</div>'}).join('')}
+function learn(i){if(i===-1){tree().fill(0);clearFight()}else if(left()>0&&tree()[i]<3)tree()[i]++;if(S.smart)best(true);update()}
+function metric(e){
+let b=e.r?e.r+e.lv:0,p=e.p+2*e.lv,crit=7+(S.cls===1?20:0),life=0
+for(let o of S.eq)if(o.slot!==e.slot){if(o.slot===2)crit+=(o.p+2*o.lv)*.65;if(o.r&&o.a===2)crit+=2*(o.r+o.lv);if(o.r&&o.a===3)life+=o.r+o.lv}
+let ch=(e.slot===2?p*.65:0)+(e.a===2?2*b:0)
+return [p,Math.ceil(p*.55)*(S.cls===0&&tree()[0]>1?3:2),0,p*.8][e.slot]+(e.a===0?b:e.a===1?b:0)+Math.min(Math.max(0,80-crit),ch)*(S.cls===1&&tree()[0]>1?1.3:.75)+(e.a===3?Math.min(Math.max(0,25-life),b)*2:0)}
+function unique(e){return active(e.rune)&&!S.eq.some(o=>o.slot!==e.slot&&o.rune===e.rune)}
+function better(e,old){if(S.locked[e.slot])return false
+if(!S.protect)return metric(e)>metric(old)+.001
+if(unique(old)&&old.rune!==e.rune)return false
+return metric(e)+(unique(e)?10:0)>metric(old)+(unique(old)?10:0)+.001}
+function best(silent=false){
+let changed=0
+for(let k=0;k<4;k++){let pick=S.eq[k],idx=-1
+for(let i=0;i<S.bag.length;i++){let e=S.bag[i];if(e.slot!==k||!better(e,S.eq[k]))continue
+if(idx<0||metric(e)+(S.protect&&unique(e)?10:0)>metric(pick)+(S.protect&&unique(pick)?10:0)){idx=i;pick=e}}
+if(idx>=0){swap(idx);changed++;S.changes++;if(!quiet)log('<em>换装 · '+item(pick)+(pick.rune!=null?' ◆ '+paths[pathOf(pick.rune)][4+pick.rune%2][0]:'')+'</em>')}}
+if(changed)S.hp=Math.min(S.hp,stats().h)
+if(!silent){update();toast(changed?'已换上 '+changed+' 件装备':'暂无更合适的装备')}}
+function receive(e){
+S.bag.unshift(e)
+if(S.smart&&better(e,S.eq[e.slot])){swap(0);S.changes++;S.hp=Math.min(S.hp,stats().h);if(!quiet)log('<em>自动换装 · '+item(e)+(e.rune!=null?' ◆ '+paths[pathOf(e.rune)][4+e.rune%2][0]:'')+'</em>')}
+if(S.bag.length>48){
+let seen=new Set(S.eq.map(o=>o.rune)),sorted=S.bag.slice().sort((a,b)=>b.p+b.r*3+b.lv*2-a.p-a.r*3-a.lv*2)
+let low,score=Infinity
+for(let o of sorted){let first=o.rune!=null&&!seen.has(o.rune);seen.add(o.rune)
+let s=o.p+o.r*3+o.lv*2+(first?10000:0)+(o.lv?500:0)
+if(s<score){score=s;low=o}}
+S.gold+=price(low);S.bag.splice(S.bag.indexOf(low),1);if(low===e)return}
+if(!quiet&&S.bag.includes(e))log(ic(si[e.slot])+'获得 <span style="color:'+rare[e.r]+'">'+item(e)+(e.rune!=null?' ◆ '+paths[pathOf(e.rune)][4+e.rune%2][0]:'')+'</span>')}
+function priority(){S.protect=!S.protect;if(S.smart)best(true);update()}
+function toggleSmart(){S.smart=!S.smart;if(S.smart)best(true);update()}
+function lockSlot(i){S.locked[i]=!S.locked[i];if(S.smart)best(true);update();inspect(i)}
+
+
 function save(){try{S.time=stamp;localStorage.setItem(key,JSON.stringify(S));$('save').textContent='已自动保存'}catch{$('save').textContent='存档不可用'}}
 function toast(s){clearTimeout(notice);$('toast').textContent=s;$('toast').showPopover();notice=setTimeout(()=>$('toast').hidePopover(),2200)}
 function log(s){if(!quiet){S.logs.unshift([new Date().toTimeString().slice(0,5),s]);S.logs.length=Math.min(60,S.logs.length);dirty=true}}
@@ -95,9 +217,10 @@ if(e.r){let b=e.r+e.lv;if(!e.a)a+=b;if(e.a===1)h+=8*b;if(e.a===2)crit+=2*b;if(e.
 return {a,h,d:d+(S.cls===0?3:0),crit:Math.min(80,Math.round(crit)+(S.cls===1?20:0)),leech:Math.min(.25,leech)}}
 const need=()=>55+S.lv*20,quota=()=>12+S.zone*6,power=()=>[1,2.8,6,12,22,38][S.zone]*1.28**S.cycle,hpMax=()=>Math.round(power()*(S.boss?228:35)),sk=i=>1+Math.floor(Math.sqrt(S.skill[i]/4)),duration=i=>Math.max(2,6-Math.floor(sk(i)/6)),price=e=>4+e.p*2+e.r*5,item=e=>(e.r?aff[e.a]+'·':'')+['旅人','寒铁','流金','雾隐','炽焰','星夜','天穹'][Math.min(6,e.t||0)]+slots[e.slot]+(e.lv?' +'+e.lv:'')
 function gear(forced=0){let u=Math.random(),r=Math.max(forced,u<.006?4:u<.045?3:u<.18?2:u<.53?1:0),t=S.zone+S.cycle,e={id:++S.uid,slot:rand(4),r,t,p:Math.ceil((2+t*2+rand(3))*(1+r*.38)),a:rand(4),lv:0}
-if(S.bag.length>=48){let low=S.bag.reduce((a,b)=>a.p+a.r*3<b.p+b.r*3?a:b);if(low.p+low.r*3>=e.p+e.r*3){S.gold+=price(e);return}S.gold+=price(low);S.bag.splice(S.bag.indexOf(low),1)}
-S.bag.unshift(e);if(!quiet)log(ic(si[e.slot])+'获得 <span style="color:'+rare[r]+'">'+item(e)+'</span>')}
-function resetFoe(){S.foe=hpMax();S.turn=0}
+if(r>=2){let live=tree().map((n,i)=>n?i:-1).filter(i=>i>=0)
+e.rune=S.cls*6+(live.length&&Math.random()<.65?live[rand(live.length)]:rand(3))*2+rand(2)}
+receive(e)}
+function resetFoe(){clearFight();S.foe=hpMax();S.turn=0}
 function win(){let b=S.boss,i=S.zone,g=(3+rand(6)+i*4)*(b?12:1);S.kills++;S.gold+=g;S.xp+=(7+i*6)*(b?6:1);S.stage=Math.min(quota(),S.stage+1)
 if(!quiet)log('击败 '+(b?lords:mobs)[i]+'　<b>+'+g+' 金币</b>')
 if(b){S.res[5]+=2;S.cleared|=1<<i;S.max=Math.min(5,Math.max(S.max,i+1));S.stage=0;log('<b>首领已败 · 星尘 +2</b>')}
@@ -114,22 +237,22 @@ if(i===3||i===4){if(i===3&&(S.res[0]<3||S.res[1]<1)||i===4&&S.res[2]<1){S.job=i=
 if(i===3){S.res[0]-=3;S.res[1]--}else S.res[2]--;n=1+Math.floor(sk(i)/10)}
 S.res[i]+=n;S.skill[i]++;if(S.skill[i]===4*(sk(i)-1)**2)log(jobs[i]+'升至 Lv.'+sk(i))}
 function tick(){
-work();if(S.paused)return
-let a=stats(),crit=rand(100)<a.crit,hitVal=Math.max(1,Math.round(a.a*(.9+Math.random()*.2)*(crit?1.9:1)*(S.cls===2&&S.turn%3===2?2.3:1)))
+work();if(S.paused)return;if(S.smart&&S.kills%20===0&&S.turn===0)best(true)
+let a=stats(),[hitVal,crit]=strike(a)
 S.foe-=hitVal;S.hp=Math.min(a.h,S.hp+Math.floor(hitVal*a.leech));S.turn++
 let now=performance.now()/1000
 if(!quiet){hit=now+.16;fx.push({txt:(crit?'!':'')+hitVal,x:275,y:66,col:crit?'#ffdc4c':'#fff',end:now+.9})}
 if(S.foe<=0){win();return}
 if(S.turn%2===0){let dmg=Math.max(1,Math.round((S.boss?12:6)*power()**.81*(S.boss&&S.turn%6===0?1.6:1))-a.d)
-S.hp-=dmg;if(!quiet){hurt=now+.16;fx.push({txt:'-'+dmg,x:114,y:74,col:'#ff988d',end:now+.85})}
+dmg=defend(a,dmg);if(S.foe<=0){win();return}S.hp-=dmg;if(!quiet){hurt=now+.16;fx.push({txt:'-'+dmg,x:114,y:74,col:'#ff988d',end:now+.85})}
 if(S.hp>0&&S.hp<a.h*.45&&S.res[4]){S.res[4]--;S.hp+=Math.ceil(a.h*.4);log('使用烤鱼，恢复生命')}
 if(S.hp<=0){log('负伤撤退，重整队伍');if(S.boss){S.boss=false;S.auto=false}else if(S.zone){S.zone--;S.stage=0;S.auto=false}S.hp=a.h;resetFoe()}}}
 function advance(){
 let now=Date.now(),n=Math.floor((now-stamp)/1000);if(n<1)return
-let report=n>=60,old=[S.kills,S.gold,S.lv,...S.res];quiet=n>4;stamp=now-(now-stamp)%1000;n=Math.min(28800,n)
+let report=n>=60,before=S.changes,old=[S.kills,S.gold,S.lv,...S.res];quiet=n>4;stamp=now-(now-stamp)%1000;n=Math.min(28800,n)
 for(let i=0;i<n;i++)tick()
-quiet=false;dirty=true;if(report){let msg='离开 '+Math.floor(n/60)+' 分钟 · 击败 '+(S.kills-old[0])+' 只 · 金币 +'+(S.gold-old[1]);log(msg);if(tab<0)show(11,'欢迎回来','<p>'+msg+'</p><hr>英雄等级 '+old[2]+' → '+S.lv+'<p>'+S.res.map((v,i)=>v!==old[3+i]?resources[i]+' '+(v>old[3+i]?'+':'')+(v-old[3+i]):'').join('　')+'</p>')}
-render();if(tab===1||tab>=3&&tab<=9)openTab(tab);save()}
+quiet=false;dirty=true;if(report){let msg='离开 '+Math.floor(n/60)+' 分钟 · 击败 '+(S.kills-old[0])+' 只 · 金币 +'+(S.gold-old[1])+' · 换装 '+(S.changes-before)+' 次';log(msg);if(tab<0)show(11,'欢迎回来','<p>'+msg+'</p><hr>英雄等级 '+old[2]+' → '+S.lv+'<p>'+S.res.map((v,i)=>v!==old[3+i]?resources[i]+' '+(v>old[3+i]?'+':'')+(v-old[3+i]):'').join('　')+'</p>')}
+render();if(tab===12)inspect(viewSlot);if(tab===1||tab===2||tab>=3&&tab<=9)openTab(tab);save()}
 function challenge(){if(S.boss){S.boss=false;S.auto=false}else if(S.stage>=quota()){S.boss=true;S.paused=false}else{S.auto=!S.auto;toast(S.auto?'进度满后自动挑战，胜利后前往下一地区':'已关闭自动推进');return update()}resetFoe();update()}
 function go(i){if(i>S.max)return toast('先击败'+lords[i-1]);if(i!==S.zone){S.zone=i;S.boss=false;S.stage=0;resetFoe();log('抵达 '+zones[i])}S.paused=false;update()}
 function pauseGame(){S.paused=!S.paused;update()}
@@ -142,12 +265,12 @@ function render(){
 let a=stats(),i=S.zone,j=S.job
 put('money',ic(11)+' '+S.gold.toLocaleString());put('running',S.paused?'已暂停':S.boss?'首领战':'● 挂机中');put('pause',S.paused?'继续':'暂停')
 put('nav',names.slice(0,10).map((n,k)=>(['冒险','','','生活技能','','','','','后勤',''][k]?'<p>'+['冒险','','','生活技能','','','','','后勤',''][k]+'</p>':'')+button(ic(ids[k])+n+'<small>'+(k===1?S.bag.length:k>=3&&k<8?(k===3+j?'● ':'')+'Lv.'+sk(k-3):'')+'</small>','openTab('+k+')',k===0?'on':k===3+j?'working':'')).join('')+'<hr><div class="foot sub" style="padding:5px">离线收益上限 8 小时<br>战斗与生活技能并行</div>')
-put('title','<b>0'+(i+1)+'</b>　'+zones[i]+(S.cycle?' · '+(S.cycle+1)+'周目':''));put('hero',classes[S.cls]+'　<small style="color:white">Lv.'+S.lv+'</small>'+bar(S.hp,a.h,'#56e4a1')+'<small style="color:white">'+S.hp+' / '+a.h+'</small>')
+put('title','<b>0'+(i+1)+'</b>　'+zones[i]+(S.cycle?' · '+(S.cycle+1)+'周目':''));put('hero',classes[S.cls]+'　<small style="color:white">Lv.'+S.lv+'</small>'+bar(S.hp,a.h,'#56e4a1')+'<small style="color:white">'+S.hp+' / '+a.h+(S.shield?'　盾 '+S.shield:'')+'</small>')
 put('enemy',(S.boss?lords:mobs)[i]+bar(S.foe,hpMax(),'#ff6476')+'<small style="color:white">'+S.foe+' / '+hpMax()+'</small>')
 put('quest',S.boss?'首领 · '+lords[i]:S.stage>=quota()?'首领已现身':'讨伐进度');put('count',S.stage+' / '+quota());$('progress').style.width=100*S.stage/quota()+'%';put('boss',S.boss?'撤出战斗':S.stage>=quota()?'挑战首领':S.auto?'自动推进 ✓':'自动推进 ›')
 put('chap',S.cleared===63?button('开启新周目','nextCycle()'):'已通关 '+(S.cleared.toString(2).split('1').length-1)+' / 6')
 put('tiles',zones.map((n,k)=>button('<img alt="" src="'+thumbs[k]+'"><span>'+n+'<small>'+(k> S.max?'未解锁':k===i?'● 当前地区':S.cleared>>k&1?'已通关':'可前往')+'</small></span>','go('+k+')','tile '+(k===i?'active':k>S.max?'lock':''))).join(''))
-put('profile','<div class="flex">'+ic(17,'portrait')+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(si[k])+'<small>'+slots[k]+'</small>','inspect('+k+')').replace('<button','<button style="border-color:'+rare[e.r]+'80"')).join('')+'</div><div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
+put('profile','<div class="flex">'+ic(17,'portrait')+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(si[k])+'<small>'+(S.locked[k]?'锁·':'')+(active(e.rune)?paths[pathOf(e.rune)][4+e.rune%2][0]:slots[k])+'</small>','inspect('+k+')').replace('<button','<button class="'+(active(e.rune)?'mark ':'')+(S.locked[k]?'fixed':'')+'" style="border-color:'+rare[e.r]+'80"')).join('')+'</div>'+button('技能树 · '+(tree().map((n,i)=>n?paths[3*S.cls+i][0]+n:'').filter(Boolean).join(' / ')||'选择流派')+(left()?'　+'+left():''),'openTab(2)','route')+'<div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
 put('job','<div class="flex">'+ic(ids[3+j])+'<div><strong>'+jobs[j]+' Lv.'+sk(j)+'</strong>　<small>'+resources[j]+' × '+S.res[j]+'</small>'+bar(S.work,duration(j),'#6aafff')+'</div></div>'+button('安排工作','openTab('+(3+j)+')'))
 put('kills','累计击败 '+S.kills);if(dirty){put('log',S.logs.map(([t,v])=>'<p><small>'+t+'</small>'+v+'</p>').join(''));dirty=false}
 }
@@ -157,30 +280,29 @@ function show(k,n,html){tab=k;put('mt',n);put('body',html);if(!$('modal').open)$
 function closeTab(){tab=-1;$('modal').close()}
 $('modal').onclose=()=>{if(!$('modal').open)tab=-1}
 const row=(i,name,note,act)=>'<div class="row entry"><div class="flex">'+ic(i)+'<div>'+name+'<br><small>'+note+'</small></div></div>'+act+'</div>'
-function desc(e){let p=e.p+2*e.lv;return rank[e.r]+' · '+['攻击 +'+p,'护甲 +'+Math.ceil(p*.55),'暴击 +'+(p*.65).toFixed(1)+'%','生命 +'+p*6][e.slot]+(e.r?' · '+['攻击 +'+(e.r+e.lv),'生命 +'+8*(e.r+e.lv),'暴击 +'+2*(e.r+e.lv)+'%','吸血 '+(e.r+e.lv)+'%'][e.a]:'')}
-function inspect(i){let e=S.eq[i],n=e.lv+1;show(12,'已装备 · '+slots[i],row(si[i],item(e),desc(e),'')+'<p class="entry">钢锭 '+S.res[3]+'　金币 '+S.gold+'</p>'+ (n>10?'已满级':button('强化 · '+n+' 钢锭 + '+(n*30)+' 金币','enhance('+i+')','primary full'))+'<hr>'+button('更换装备','openTab(1)','full'))}
+function desc(e){let p=e.p+2*e.lv;return rank[e.r]+' · '+['攻击 +'+p,'护甲 +'+Math.ceil(p*.55),'暴击 +'+(p*.65).toFixed(1)+'%','生命 +'+p*6][e.slot]+(e.r?' · '+['攻击 +'+(e.r+e.lv),'生命 +'+8*(e.r+e.lv),'暴击 +'+2*(e.r+e.lv)+'%','吸血 '+(e.r+e.lv)+'%'][e.a]:'')+runeInfo(e)}
+let viewSlot=0;function inspect(i){viewSlot=i;let e=S.eq[i],n=e.lv+1;show(12,'已装备 · '+slots[i],row(si[i],item(e),desc(e),'')+'<p class="entry">钢锭 '+S.res[3]+'　金币 '+S.gold+'</p>'+ (n>10?'已满级':button('强化 · '+n+' 钢锭 + '+(n*30)+' 金币','enhance('+i+')','primary full'))+'<hr>'+button(S.locked[i]?'已锁定 · 解除锁定':'锁定此栏位','lockSlot('+i+')','full')+'<hr>'+button('更换装备','openTab(1)','full'))}
 function enhance(i){let n=S.eq[i].lv+1;if(n>10||S.res[3]<n||S.gold<n*30)return toast('需要更多钢锭或金币');S.res[3]-=n;S.gold-=n*30;S.eq[i].lv++;update();inspect(i)}
 function openTab(k){
 let html='',j=k-3
 if(!k){closeTab();return}
-if(k===1)html='<div class="row">'+button('一键择优','best()','primary')+button('卖出普通装备','sell()')+'</div><p class="sub entry">按基础属性与品质择优，替换后旧装备入包。背包满时自动卖出低评分装备。</p>'+ (S.bag.map(e=>row(si[e.slot],'<span style="color:'+rare[e.r]+'">'+item(e)+'</span>',desc(e)+'<br>穿戴中　'+desc(S.eq[e.slot]),'<div style="min-width:82px">'+button('装备','wear('+e.id+')')+'<br>'+button('卖 '+price(e),'sell('+e.id+')')+'</div>')).join('')||'<p class="entry">击败怪物有机会拾取装备，首领必掉稀有或更高品质。</p>')
-if(k===2)html='随时转职，共享等级与装备。'+classes.map((n,i)=>row([17,14,9][i],n,['坚守 · 护甲提高 3 点','疾风 · 暴击率提高 20%','星爆 · 每第三击造成 230% 伤害'][i],button(i===S.cls?'当前':'转职','change('+i+')',i===S.cls?'on':''))).join('')
+if(k===1)html=button('挂机自动换装 · '+(S.smart?'开启':'关闭'),'toggleSmart()',S.smart?'full on':'full')+button(S.protect?'流派优先 · 保护独有铭文':'属性优先 · 允许替换铭文','priority()','route')+'<hr><div class="row">'+button('一键择优','best()','primary')+button('卖出普通装备','sell()')+'</div><p class="sub entry">点击上方切换策略。流派优先保留生效的独有铭文，属性优先只看战斗属性。点击已穿戴装备可锁定栏位。满包优先卖低分重复品。</p>'+ (S.bag.map(e=>row(si[e.slot],'<span style="color:'+rare[e.r]+'">'+item(e)+'</span>',desc(e)+'<br>穿戴中　'+desc(S.eq[e.slot]),'<div style="min-width:82px">'+button('装备','wear('+e.id+')')+'<br>'+button('卖 '+price(e),'sell('+e.id+')')+'</div>')).join('')||'<p class="entry">击败怪物有机会拾取装备，首领必掉稀有或更高品质。</p>')
+if(k===2)html=treePage()
 if(j>=0&&j<5)html='<p>营地同时进行一项工作，远征照常进行。</p><p class="sub">熟练度每 6 级缩短用时，采集每 8 级、加工每 10 级增加产出。缺料时转去采集。</p>'+jobs.map((n,i)=>row(ids[i+3],n+' Lv.'+sk(i)+(S.job===i?' <em>工作中</em>':''),['铁矿','松木','银鱼','3 铁矿 + 1 松木 → 钢锭','1 银鱼 → 烤鱼'][i]+' · '+duration(i)+' 秒<br>现有 '+S.res[i]+'　熟练 '+S.skill[i]+' / '+4*sk(i)**2,button(S.job===i?'继续':'开始','assign('+i+')',i===j?'primary':''))).join('')+'<p class="entry">点击英雄装备消耗钢锭强化。生命低于 45% 时自动吃烤鱼，回复 40%。</p>'
 if(k===8)html='用金币和松木建设营地。'+S.camp.map((v,i)=>row([0,6,14][i],['磨刀石','疗养所','工具房'][i]+' Lv.'+v,['每级攻击 +4','每级击杀恢复 +2','每级采集产量 +1'][i],v>=10?'满级':button(100*(v+1)+' 金币 · '+(v+1)*3+' 木','build('+i+')'))).join('')+row(1,'星尘铸造','3 星尘 + 3 钢锭，随机史诗或传说',button('铸造','forge()'))
 if(k===9)html=S.res.map((v,i)=>row([4,14,15,7,16,1][i],resources[i]+' × '+v,['锻造钢锭','建设、锻造','烹饪原料','强化、铸造','自动恢复生命','首领掉落，用于铸造'][i],button(i===5?'营地':'工作','openTab('+(i===5?8:i+3)+')'))).join('')
 if(k===10)html='<h3>如何远征</h3><p class="entry">每秒自动攻击。讨伐进度满后挑战首领，或提前开启自动推进。首领每六回合重击。落败后会撤退，保留装备和金币。</p><p class="entry">优先穿上掉落装备，然后伐木建设营地。锻造钢锭可强化装备。通关六地后可开启难度更高的新周目。</p><p class="entry">进度保存在当前浏览器，离开最多结算 8 小时。请避免同时开启多个页面。小窗模式会隐藏侧栏。</p><hr>'+button('导出存档','backup()')+'　<label>导入存档<input type="file" accept=".json" style="width:100px" onchange="restore(this)"></label>'
 show(k,names[k],html)}
-function change(i){S.cls=i;log('转职为 '+classes[i]);update();closeTab()}
+function change(i){if(i===S.cls)return;S.cls=i;clearFight();if(S.smart)best(true);log('转职为 '+classes[i]);update()}
 function assign(i){if(S.job!==i){S.job=i;S.work=0;log('开始'+jobs[i])}update();closeTab()}
 function swap(idx){let e=S.bag[idx],o=S.eq[e.slot];o.id=++S.uid;S.bag[idx]=o;S.eq[e.slot]=e}
 function wear(id){let i=S.bag.findIndex(e=>e.id===id);if(i>=0)swap(i);S.hp=Math.min(S.hp,stats().h);update()}
-function best(){let score=e=>e.p+e.lv*2+e.r*2;S.bag.forEach((e,i)=>{if(score(e)>score(S.eq[e.slot]))swap(i)});S.hp=Math.min(S.hp,stats().h);update();toast('已穿戴高评分装备')}
 function sell(id){S.bag=S.bag.filter(e=>{if(id?e.id!==id:e.r||e.lv)return true;S.gold+=price(e);return false});update()}
 function build(i){let n=S.camp[i]+1;if(n>10||S.gold<n*100||S.res[1]<3*n)return toast('金币或松木不足');S.gold-=100*n;S.res[1]-=3*n;S.camp[i]++;update()}
 function forge(){if(S.res[3]<3||S.res[5]<3)return toast('星尘或钢锭不足');S.res[3]-=3;S.res[5]-=3;gear(rand(5)?3:4);update();openTab(1)}
 function nextCycle(){if(S.cleared!==63||!confirm('保留角色和物品，敌人增强 28%，重新解锁地图？'))return;S.cycle++;S.max=S.zone=S.stage=S.cleared=0;S.boss=false;resetFoe();update()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,logs:[]})],{type:'application/json'}));a.download='暮钟远征.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function restore(input){try{let o=JSON.parse(await input.files[0].text());o.logs=[];
-if(![...o.bag,...o.eq].every(e=>['p','a','r','slot','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.slot<4&&e.r<5&&e.a<4&&[e.id,e.t].every(v=>v===undefined||Number.isSafeInteger(v)))||![...o.res,...o.skill,...o.camp].every(v=>Number.isSafeInteger(v)&&v>=0)||o.eq.some((e,i)=>e.slot!==i)||o.res.length!==6||o.camp.length!==3||o.skill.length!==5||Object.keys(start()).some(k=>typeof start()[k]==='number'&&(!Number.isFinite(o[k])||o[k]<0)))throw Error();if(JSON.stringify(o).match(/[<>]/)||Object.keys(start()).some(k=>typeof o[k]!==typeof start()[k])||!zones[o.zone]||o.eq.length!==4||o.bag.length>48||!Number.isFinite(o.time)||!Number.isInteger(o.lv)||o.lv<1||o.xp>1e8||!jobs[o.job])throw Error();if(confirm('用此存档覆盖当前进度？')){S=o;stamp=S.time;closeTab();advance();update()}}catch{toast('存档格式错误')}}
-stamp=Math.min(Date.now(),S.time);if(!S.logs.length)log('踏入暮色林地，远征开始。');advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
+if(![...o.bag,...o.eq].every(e=>['p','a','r','slot','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.slot<4&&e.r<5&&e.a<4&&[e.id,e.t].every(v=>v===undefined||Number.isSafeInteger(v)))||![...o.res,...o.skill,...o.camp].every(v=>Number.isSafeInteger(v)&&v>=0)||o.eq.some((e,i)=>e.slot!==i)||o.res.length!==6||o.camp.length!==3||o.skill.length!==5||Object.keys(start()).some(k=>typeof start()[k]==='number'&&(!Number.isFinite(o[k])||o[k]<0)))throw Error();if(JSON.stringify(o).match(/[<>]/)||Object.keys(start()).some(k=>typeof o[k]!==typeof start()[k])||!zones[o.zone]||o.eq.length!==4||o.bag.length>48||!Number.isFinite(o.time)||!Number.isInteger(o.lv)||o.lv<1||o.xp>1e8||!jobs[o.job])throw Error();if(confirm('用此存档覆盖当前进度？')){S=migrate(o);if(S.smart)best(true);stamp=Math.min(S.time,Date.now());closeTab();advance();update()}}catch{toast('存档格式错误')}}
+if(S.smart)best(true);stamp=Math.min(Date.now(),S.time);if(!S.logs.length)log('踏入暮色林地，远征开始。');advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
 </script></html>
