@@ -157,6 +157,24 @@ const relics=[
 ['断箭','每次成功应对再追加一次普攻'],['白蜡烛','击败守卫后恢复 30% 生命'],['旧王冠','每次暴击都积累 4% 生命护盾'],['黑曜石','免疫反伤与封疗'],['碎沙漏','每第五轮复制本轮攻击'],['双生镜','每次成功应对回复 10% 生命'],['铁棺钉','仅一次，濒死时以半血复活'],['刃之契','每击献出 2% 生命，追加 65% 伤害'],['银铃','血量低于 35% 时必暴'],['风之羽','每第四次敌方普攻必定落空'],['烬火','受伤时反射等量伤害'],['裂隙','敌人生命低于 12% 时立即处决']]
 const pick3=exclude=>{let pool=relics.map((_,i)=>i).filter(i=>!exclude.includes(i));return Array.from({length:3},()=>pool.splice(rand(pool.length),1)[0])}
 const elites=['铁甲','狂暴','汲血','回声']
+const traits=['硬壳','扑咬','穿甲','腐毒','灼身','掠袭']
+function areaScale(o){return [1,2.8,6,12,22,38][o.zone]*1.28**o.cycle}
+function wildVitality(o=S){
+let base=o.boss?(o.zone?425:395):(o.chain%5===4?[103,115,119,122,126,130]:[43,50,52,54,56,58])[o.zone]
+return Math.round(areaScale(o)*base)}
+function enemyAttack(a){
+if(S.run)return Math.ceil(a.h*(.072+.009*S.run.room)*1.09**(S.tier-1)+S.run.room)
+let raw=(S.boss?15:elite()>=0?8.4:7)*power()**.81
+if(!S.boss&&S.zone===1&&S.turn===2){raw*=1.45;flash('扑咬')}
+if(S.boss&&S.turn>=24){raw*=1.35+Math.min(1.4,(S.turn-24)*.05);flash('狂怒')}
+return Math.round(raw)}
+function wildMove(dmg,a){
+if(S.run||S.boss)return dmg
+if(S.zone===3&&dmg&&S.turn===2){S.sealed=3;flash('腐毒 · 封疗')}
+if(S.zone===4&&S.turn%3===0){dmg+=Math.ceil(11*1.28**S.cycle);flash('灼身')}
+if(S.zone===5&&S.turn%4===1){dmg+=Math.max(1,Math.round(3*power()**.81-a.d*.5));flash('掠袭')}
+if(elite()>=0&&S.turn>=10&&S.turn%2===0){dmg+=Math.ceil(power()**.81*2);flash('精英追击')}
+return dmg}
 function elite(){return !S.boss&&S.chain%5===4?Math.floor(S.chain/5)%4:-1}
 function normalizeRun(o){
 if(!Number.isSafeInteger(o.chain)||o.chain<0)o.chain=0
@@ -168,6 +186,10 @@ o.tier=clamp(o.tier||1,1,Math.min(99,o.depth+1))
 o.report=typeof o.report==='string'?o.report.replace(/[<>]/g,'').slice(0,160):''
 let r=o.run
 if(!r||![r.route,r.boons,r.offer].every(Array.isArray)||r.route.length!==5||!r.route.every(n=>Number.isInteger(n)&&n>=0&&n<6)||!Number.isInteger(r.room)||r.room<0||r.room>4||![...r.boons,...r.offer].every(n=>Number.isInteger(n)&&relics[n])||!Number.isInteger(r.home)||!zones[r.home]||!Number.isInteger(r.stage)||!Number.isFinite(r.base)||r.base<1||!o.boss)o.run=null
+if(o.balance!==2&&!o.run){let base=areaScale(o),isElite=o.chain%5===4
+let from=Math.round(base*(o.boss?330:isElite?82:35)),to=wildVitality(o)
+o.foe=Math.max(1,Math.ceil(to*Math.min(1,o.foe/from)))}
+o.balance=2
 if(!Number.isSafeInteger(o.cast)||o.cast<=o.turn)o.cast=o.turn+6
 if(!Number.isSafeInteger(o.serial)||o.serial<0)o.serial=0
 return o}
@@ -175,7 +197,7 @@ const boon=i=>S.run?.boons.includes(i),waiting=()=>S.run?.offer.length>0
 function moveAt(){
 return (S.zone+(S.serial||0)%2)%6}
 function beginBattle(){S.sealed=S.wall=S.weak=S.healCD=S.blocked=S.failed=S.serial=0;S.cast=S.run?4:6}
-function bossHealth(){return S.run?Math.round(S.run.base*(33+S.run.room*5)*1.17**(S.tier-1)):Math.round(330*power())}
+function bossHealth(){return S.run?Math.round(S.run.base*(33+S.run.room*5)*1.17**(S.tier-1)):wildVitality()}
 function bossStrike(a){
 let id=moveAt(),[name,counter]=moves[id],ok=S.plan.includes(counter),v=0
 S.serial=(S.serial||0)+1;S.cast=S.turn+(S.foe<=hpMax()*.5?4:6)
@@ -195,7 +217,7 @@ if(id===5)v=S.hp<a.h*.45?.49:.28
 if(!quiet)log(ok?'<em>'+arts[counter]+' · 化解'+name+'</em>':name+'命中 · '+moves[id][2])
 return Math.ceil(a.h*v)}
 function battleHit(a,h){
-if(!S.boss)return elite()===0&&S.turn<3?Math.max(1,Math.floor(h*.45)):h
+if(!S.boss){if(elite()===0&&S.turn<3)return Math.max(1,Math.floor(h*.4));if(!S.zone&&!S.turn){flash('硬壳');return Math.max(1,Math.floor(h*.72))}return h}
 let n=S.turn+1
 if(S.healCD)S.healCD--
 if(S.plan.includes(4)&&S.hp<a.h*.45&&!S.sealed&&!S.healCD){S.hp=Math.min(a.h,S.hp+Math.ceil(a.h*.25));S.healCD=8;flash('急救')}
@@ -244,7 +266,7 @@ function workshop(slot=0){show(14,'钟芯刻印','<b>钟芯 '+S.shards+' / 4　�
 function warPage(){
 let r=S.run,i=r&&waiting()?r.route[r.room+1]:S.zone
 let html='<div class="row"><b>'+lords[i]+'</b><small>首招第 '+(r?4:6)+' 回合 · 半血后加速</small></div>'+[i,(i+1)%6].map(k=>'<p class="entry">'+moves[k][0]+'　<small>'+moves[k][2]+'</small></p>').join('')+'<h3 style="margin-top:14px">自动战术　<em>'+S.plan.map(n=>arts[n]).join(' / ')+'</em></h3><small>点选一项替换最左侧战术。试炼只能在战前或两场之间调整。</small>'+arts.map((n,k)=>row([0,9,12,5,16][k],n,artHelp[k],button(S.plan.includes(k)?'已带':'装入','setPlan('+k+')',S.plan.includes(k)?'on':''))).join('')
-if(S.report)html+='<p class="entry sub">'+S.report+'</p>'
+if(!r)html+='<p class="entry sub">野外首领从第 24 回合进入狂怒，普攻随回合增强。</p>';if(S.report)html+='<p class="entry sub">'+S.report+'</p>'
 html+='<hr><div class="row"><h3>暮钟试炼 · '+S.tier+' 阶</h3>'+button('刻印 · '+S.shards,'workshop()')+'</div><p class="entry sub">五场连战，生命继承，不能吃鱼，单次吸血上限 3.5%。每场胜利获得 1 钟芯，通关额外得 '+(S.tier+3)+' 钟芯、4 星尘和史诗以上装备。守卫生命随英雄等级与阶数变动。36 回合后进入狂暴。</p>'+button(S.autoPick?'自动拿取第一件遗物 ✓':'手动选择遗物 · 等待时暂停战斗','autoRelic()','full')
 if(r){html+='<p class="entry">'+r.route.map((k,j)=>j===r.room?'<b>'+lords[k]+'</b>':lords[k]).join(' › ')+'</p>'+r.boons.map(n=>'<p>'+relics[n][0]+'　<small>'+relics[n][1]+'</small></p>').join('')+button('撤出试炼','retreat()','full')}
 else if(S.cleared||S.cycle||S.depth)html+='<p class="entry">首战 · <b>'+lords[S.scout]+'</b>　<small>第 4 回合 · '+moves[S.scout][0]+' / '+moves[S.scout+1][0]+'</small></p><div class="row entry">'+button('−','tierBy(-1)')+'第 '+S.tier+' 阶'+button('＋','tierBy(1)')+button(S.boss?'先完成首领战':'开始试炼','startRun()','primary')+'</div><small>最高通过 '+S.depth+' 阶，每通关一阶解锁下一阶。</small>'
@@ -357,7 +379,7 @@ let a=9+S.lv*2+S.camp[0]*4,h=90+S.lv*10,d=1,crit=7,leech=0
 for(let e of S.eq){let p=e.p+e.lv*2;if(e.slot===0)a+=p;if(e.slot===1)d+=Math.ceil(p*.55);if(e.slot===2)crit+=p*.65;if(e.slot===3)h+=p*6
 if(e.r){let b=e.r+e.lv;if(!e.a)a+=b;if(e.a===1)h+=8*b;if(e.a===2)crit+=2*b;if(e.a===3)leech+=b*.01}}
 return {a,h,d:d+(S.cls===0?3:0),crit:Math.min(80,Math.round(crit)+(S.cls===1?20:0)),leech:Math.min(.25,leech)}}
-const need=()=>55+S.lv*20,quota=()=>12+S.zone*6,power=()=>[1,2.8,6,12,22,38][S.zone]*1.28**S.cycle,hpMax=()=>S.boss?bossHealth():Math.round(power()*(elite()>=0?82:35)),sk=i=>1+Math.floor(Math.sqrt(S.skill[i]/4)),duration=i=>Math.max(2,6-Math.floor(sk(i)/6)),price=e=>4+e.p*2+e.r*5,item=e=>(e.r?aff[e.a]+'·':'')+['旅人','寒铁','流金','雾隐','炽焰','星夜','天穹'][Math.min(6,e.t||0)]+slotName(e)+(e.lv?' +'+e.lv:'')
+const need=()=>55+S.lv*20,quota=()=>12+S.zone*6,power=()=>areaScale(S),hpMax=()=>S.boss?bossHealth():wildVitality(),sk=i=>1+Math.floor(Math.sqrt(S.skill[i]/4)),duration=i=>Math.max(2,6-Math.floor(sk(i)/6)),price=e=>4+e.p*2+e.r*5,item=e=>(e.r?aff[e.a]+'·':'')+['旅人','寒铁','流金','雾隐','炽焰','星夜','天穹'][Math.min(6,e.t||0)]+slotName(e)+(e.lv?' +'+e.lv:'')
 function gear(forced=0){let u=Math.random(),r=Math.max(forced,u<.006?4:u<.045?3:u<.18?2:u<.53?1:0),t=S.zone+S.cycle,e={id:++S.uid,owner:S.cls,model:rand(3),slot:rand(4),r,t,p:Math.ceil((2+t*2+rand(3))*(1+r*.38)),a:rand(4),lv:0}
 if(r>=2){let live=tree().map((n,i)=>n?i:-1).filter(i=>i>=0)
 e.rune=S.cls*6+(live.length&&Math.random()<.65?live[rand(live.length)]:rand(3))*2+rand(2)}
@@ -370,7 +392,7 @@ if(elite()>=0){S.gold+=g;gear(1);if(!quiet)log('<b>精英 · 双倍金币，精�
 else if(b||S.kills===1||Math.random()<.22)gear(b?2:0)
 if(!b)S.chain++
 while(S.xp>=need()){S.xp-=need();S.lv++;S.hp=stats().h;log('<em>英雄升级！ Lv.'+S.lv+'</em>')}
-S.hp=Math.min(stats().h,S.hp+Math.ceil(stats().h*.05)+S.camp[1]*2)
+S.hp=Math.min(stats().h,S.hp+Math.ceil(stats().h*(S.zone?.04:.05))+S.camp[1]*2)
 S.boss=false;if(b&&S.auto&&i<5){S.zone++;log('前往 '+zones[S.zone])}
 if(S.auto&&S.stage>=quota())S.boss=true
 resetFoe()}
@@ -391,12 +413,12 @@ if(S.sealed)S.sealed--
 let dmg=0
 if(S.boss&&S.turn>=S.cast){dmg=bossStrike(a)}
 else if(S.turn%2===0){
-let raw=S.run?Math.ceil(a.h*(.065+.008*S.run.room)*1.09**(S.tier-1)+S.run.room):Math.round((S.boss?13:6)*power()**.81)
-dmg=boon(9)&&S.turn%8===0?0:defend(a,Math.max(S.run?Math.ceil(a.h*.025):1,raw-a.d))}
+let raw=enemyAttack(a),pierce=!S.run&&!S.boss&&S.zone===2;if(pierce)flash('穿甲')
+dmg=boon(9)&&S.turn%8===0?0:defend(a,Math.max(S.run?Math.ceil(a.h*.025):Math.ceil(raw*.22),raw-(pierce?Math.floor(a.d*.45):a.d)))}
 if(S.run&&S.turn>36)dmg+=Math.ceil(a.h*.12)
-if(elite()===1&&S.foe<hpMax()/2)dmg*=2
+dmg=wildMove(dmg,a);if(elite()===1&&S.foe<hpMax()/2)dmg*=2
 if(elite()===2&&dmg)S.foe=Math.min(hpMax(),S.foe+Math.min(dmg*2,Math.ceil(hpMax()*.11)))
-if(elite()===3&&S.turn%3===0)dmg+=Math.ceil(a.h*.06)
+if(elite()===3&&S.turn%3===0)dmg+=Math.ceil(a.h*.075)
 if(boon(10))S.foe-=dmg
 if(S.foe<=0){win();return}
 S.hp-=dmg;if(!quiet&&dmg){hurt=now+.16;fx.push({txt:'-'+dmg,x:114,y:74,col:'#ff988d',end:now+.85})}
@@ -424,7 +446,7 @@ let a=stats(),i=S.zone,j=S.job
 put('money',ic(11)+' '+S.gold.toLocaleString());put('running',waiting()?'选遗物':S.paused?'已暂停':S.boss?'首领战':elite()>=0?'精英战':'● 挂机中');put('pause',S.paused?'继续':'暂停')
 put('nav',names.slice(0,10).map((n,k)=>(['冒险','','','生活技能','','','','','后勤',''][k]?'<p>'+['冒险','','','生活技能','','','','','后勤',''][k]+'</p>':'')+button(ic(ids[k])+n+'<small>'+(k===1?S.bag.length:k>=3&&k<8?(k===3+j?'● ':'')+'Lv.'+sk(k-3):'')+'</small>','openTab('+k+')',k===0?'on':k===3+j?'working':'')).join('')+'<hr><div class="foot sub" style="padding:5px">离线收益上限 8 小时<br>战斗与生活技能并行</div>')
 put('title','<b>0'+(i+1)+'</b>　'+zones[i]+(S.cycle?' · '+(S.cycle+1)+'周目':''));put('hero',classes[S.cls]+'　<small style="color:white">Lv.'+S.lv+'</small>'+bar(S.hp,a.h,'#56e4a1')+'<small style="color:white">'+S.hp+' / '+a.h+(S.shield?'　盾 '+S.shield:'')+'</small>')
-put('enemy',(elite()>=0?elites[elite()]+' · ':'')+(S.boss?lords:mobs)[i]+bar(S.foe,hpMax(),'#ff6476')+'<small style="color:white">'+S.foe+' / '+hpMax()+'</small>')
+put('enemy',(elite()>=0?elites[elite()]+' · ':S.boss?(!S.run&&S.turn>=24?'狂怒 · ':''):traits[i]+' · ')+(S.boss?lords:mobs)[i]+bar(S.foe,hpMax(),'#ff6476')+'<small style="color:white">'+S.foe+' / '+hpMax()+'</small>')
 put('quest',waiting()?'等待选择遗物':S.boss?'首领 · '+lords[i]:S.stage>=quota()?'首领已现身':'讨伐进度');put('count',S.run?(S.run.room+1)+' / 5':S.stage+' / '+quota());$('progress').style.width=100*(S.run?(S.run.room+1)/5:S.stage/quota())+'%';put('boss',S.run?'试炼详情':S.boss?'撤出战斗':S.stage>=quota()?'挑战首领':S.auto?'自动推进 ✓':'自动推进 ›')
 put('chap',S.cleared===63?button('开启新周目','nextCycle()'):'已通关 '+(S.cleared.toString(2).split('1').length-1)+' / 6')
 put('tiles',zones.map((n,k)=>button('<img alt="" src="'+thumbs[k]+'"><span>'+n+'<small>'+(k> S.max?'未解锁':k===i?'● 当前地区':S.cleared>>k&1?'已通关':'可前往')+'</small></span>','go('+k+')','tile '+(k===i?'active':k>S.max?'lock':''))).join(''))
@@ -449,7 +471,7 @@ if(k===2)html=treePage()
 if(j>=0&&j<5)html='<p>营地同时进行一项工作，远征照常进行。</p><p class="sub">熟练度每 6 级缩短用时，采集每 8 级、加工每 10 级增加产出。缺料时转去采集。</p>'+jobs.map((n,i)=>row(ids[i+3],n+' Lv.'+sk(i)+(S.job===i?' <em>工作中</em>':''),['铁矿','松木','银鱼','3 铁矿 + 1 松木 → 钢锭','1 银鱼 → 烤鱼'][i]+' · '+duration(i)+' 秒<br>现有 '+S.res[i]+'　熟练 '+S.skill[i]+' / '+4*sk(i)**2,button(S.job===i?'继续':'开始','assign('+i+')',i===j?'primary':''))).join('')+'<p class="entry">点击英雄装备消耗钢锭强化。生命低于 45% 时自动吃烤鱼，回复 40%。</p>'
 if(k===8)html='用金币和松木建设营地。'+S.camp.map((v,i)=>row([0,6,14][i],['磨刀石','疗养所','工具房'][i]+' Lv.'+v,['每级攻击 +4','每级击杀恢复 +2','每级采集产量 +1'][i],v>=10?'满级':button(100*(v+1)+' 金币 · '+(v+1)*3+' 木','build('+i+')'))).join('')+row(1,'星尘铸造','3 星尘 + 3 钢锭，随机史诗或传说 · '+classes[S.cls]+'专属',button('铸造','forge()'))
 if(k===9)html=S.res.map((v,i)=>row([4,14,15,7,16,1][i],resources[i]+' × '+v,['锻造钢锭','建设、锻造','烹饪原料','强化、铸造','自动恢复生命','首领掉落，用于铸造'][i],button(i===5?'营地':'工作','openTab('+(i===5?8:i+3)+')'))).join('')
-if(k===10)html='<h3>如何远征</h3><p class="entry">每秒自动攻击。每五只野怪出现一只精英，循环出现铁甲（前三轮减伤）、狂暴（半血后双倍伤害）、汲血（吸血）和回声（每三轮额外伤害）。精英必掉精良以上装备。讨伐进度满后挑战首领，或提前开启自动推进。首领交替施招，半血后加速。战术与试炼中可提前设置自动应对。落败后会撤退，保留装备和金币。</p><p class="entry">优先穿上掉落装备，然后伐木建设营地。锻造钢锭可强化装备。通关六地后可开启难度更高的新周目。</p><p class="entry">进度保存在当前浏览器，离开最多结算 8 小时。请避免同时开启多个页面。小窗模式会隐藏侧栏。</p><hr>'+button('导出存档','backup()')+'　<label>导入存档<input type="file" accept=".json" style="width:100px" onchange="restore(this)"></label>'
+if(k===10)html='<h3>如何远征</h3><p class="entry">每秒自动攻击。苔团首击减伤，冰牙狼起手扑咬，沙丘蝎穿甲，毒蕈封疗，熔岩精灼烧，夜鸦抢先突袭。野外首领第 24 回合起普攻越来越强。</p><p class="entry">每五只野怪出现一只精英，循环出现铁甲（前三轮减伤）、狂暴（半血后双倍伤害）、汲血（吸血）和回声（每三轮额外伤害）。精英第 10 回合起每两轮追击。精英必掉精良以上装备。讨伐进度满后挑战首领，或提前开启自动推进。首领交替施招，半血后加速。战术与试炼中可提前设置自动应对。落败后会撤退，保留装备和金币。</p><p class="entry">优先穿上掉落装备，然后伐木建设营地。锻造钢锭可强化装备。通关六地后可开启难度更高的新周目。</p><p class="entry">进度保存在当前浏览器，离开最多结算 8 小时。请避免同时开启多个页面。小窗模式会隐藏侧栏。</p><hr>'+button('导出存档','backup()')+'　<label>导入存档<input type="file" accept=".json" style="width:100px" onchange="restore(this)"></label>'
 show(k,names[k],html)}
 const hood='......kkk/.....kggmk/....kgggmmk/...kggmmmmmk/..kmmkkkggmk/..kmkbboyykk/.kmkbofkkofk/.kmkbofgtffk/kmkkbbffffk/kkkggmmmmkk/..kmmgyggmk/.kmmkbbbybfk/.kgmkboggbkk/kgmkkbyybmk/kmmkggmmmgk/kkkmkkbbkkk/..kbkk..kbk/..kok...kok/..kkk...kkk'
 const witch='....kkk/....kppkk/...kupuuuk/..kuuuuyuk/..kkupuuuk/....kuyyyyk/..kkkooooykk/kkppuuuuupppkk/kuukwwvwvwkukk/.kkvwkffkfwk/..kvwtfftwwk/..ksvwffwvsk/...kuyyyuuk/..kpukykuufk/.kpuuktkukk/.kuuyuppuuk/kpuuuuuyuupk/kkyyyoyyyokk/..kkbkkkbk/..kkk..kkk'
@@ -548,5 +570,5 @@ function nextCycle(){if(S.run)return warPage();if(S.cleared!==63||!confirm('保�
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,logs:[]})],{type:'application/json'}));a.download='暮钟远征.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function restore(input){try{let o=JSON.parse(await input.files[0].text());o.logs=[];
 if(![...o.bag,...o.eq].every(e=>['p','a','r','slot','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.slot<4&&e.r<5&&e.a<4&&[e.id,e.t].every(v=>v===undefined||Number.isSafeInteger(v)))||![...o.res,...o.skill,...o.camp].every(v=>Number.isSafeInteger(v)&&v>=0)||o.eq.some((e,i)=>e.slot!==i)||o.res.length!==6||o.camp.length!==3||o.skill.length!==5||Object.keys(start()).some(k=>typeof start()[k]==='number'&&(!Number.isFinite(o[k])||o[k]<0)))throw Error();if(JSON.stringify(o).match(/[<>]/)||Object.keys(start()).some(k=>typeof o[k]!==typeof start()[k])||!zones[o.zone]||o.eq.length!==4||o.bag.length>48||!Number.isFinite(o.time)||!Number.isInteger(o.lv)||o.lv<0||o.xp>1e8||!jobs[o.job])throw Error();if(confirm('用此存档覆盖当前进度？')){S=migrate(o);fresh=false;if(S.smart)best(true);stamp=Math.min(S.time,Date.now());closeTab();advance();update()}}catch{toast('存档格式错误')}}
-if(S.smart)best(true);stamp=Math.min(Date.now(),S.time);$('modal').addEventListener('cancel',ev=>{if(fresh)ev.preventDefault()});document.addEventListener('keydown',e=>{if(fresh&&e.key==='Escape')e.preventDefault()},true);if(fresh)chooseClass(0);advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
+if(fresh)resetFoe();if(S.smart)best(true);stamp=Math.min(Date.now(),S.time);$('modal').addEventListener('cancel',ev=>{if(fresh)ev.preventDefault()});document.addEventListener('keydown',e=>{if(fresh&&e.key==='Escape')e.preventDefault()},true);if(fresh)chooseClass(0);advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
 </script></html>
