@@ -8,6 +8,8 @@
 .picks button{flex:1;padding:8px 2px;font-size:13px}.picks img{display:block;margin:auto;width:34px;height:34px}.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.branches>div{display:grid;grid-template-rows:auto repeat(3,1fr);gap:15px;text-align:center}.branches h3{color:#e3cbff}.branches button{position:relative;display:block;width:100%;padding:9px 6px;background:#151525;opacity:1;color:#9794ac}.branches button:before{content:'';position:absolute;bottom:100%;left:50%;height:16px;border-left:2px solid #504763}.branches .lit{border-color:#559787;background:#183536;color:#72eab2}.branches .next{color:var(--gold);border-color:#d09d56;background:#382f31}.branches small{display:block;line-height:1.45;margin-top:4px}.branches .lit small,.branches .next small{color:#deddea}.route{padding:8px 12px;border-radius:6px;background:#302940;color:#e8d6ff;width:100%;margin-top:10px}.gear button.mark{box-shadow:inset 0 -3px #b488ff}.entry button{padding:7px}.entry .flex{min-width:0}.gear button.fixed{border-style:dashed}#modal:has(.branches){width:min(590px,96vw)}@media(max-width:520px){#body{padding:10px}.branches{gap:5px}.branches button{padding:7px 3px;font-size:13px}.picks{gap:4px}}
 @media(max-width:350px){#logo{display:none}header h1{font-size:16px;letter-spacing:1px}header button{padding:5px;font-size:12px}header{padding:0 6px}.strip{padding:9px}}
 #war{background:linear-gradient(115deg,#272238,#1b1a2e);border-color:#514268}#war button{flex-shrink:0;padding:8px}#war .tiles button{padding:9px 4px}#war .tiles small{color:#cfcde3}@media(max-width:520px){#war{font-size:12px}#war small{font-size:11px}}
+
+#modal:has(.opening){width:min(580px,96vw)}#modal:has(.opening)>.row button{display:none}.opening{text-align:center;margin:0 0 18px}.opening small{color:#e1b886}.cast{align-items:stretch}.cast button{padding:0 0 8px;overflow:hidden;min-width:0}.cast button.chosen{border-color:var(--tone);background:#342d48;color:var(--tone);box-shadow:inset 0 -2px var(--tone)}.cast img.portrait{display:block;width:100%;height:auto;border:0;border-radius:0;margin:0 0 6px}.cast small{display:block;font-size:11px}.portrait{object-fit:cover}.cast strong{font-size:14px}.cast{gap:7px}#modal:has(.branches) .cast img{max-width:94px;margin:4px auto;border-radius:4px}#modal:has(.branches) .cast small{display:none}
 </style>
 <header><div class="flex"><span id="logo"></span><h1>暮钟远征<small>DUSKBOUND</small></h1></div><div class="flex"><small class="extra" id="save"></small><b id="money"></b><button id="mini" onclick="compact()">小窗模式</button><button class="icon" onclick="openTab(10)" aria-label="设置" id="settings"></button></div></header>
 <div class="grid"><nav id="nav"></nav><main class="stack">
@@ -78,7 +80,7 @@ for(let x of [61,339]){box(x-1,117,3,23,'#734030');box(x-4,115,9,4,'#190f21');fo
 for(let j=0;j<42;j++)box((j*97+t*6)%400,80+Math.sin(t+j)*6+(j*47)%87,1,1,j%3?'#ffed88':'#ffa454')
 let x=107+(hit>t?13:0),y=118+Math.round(Math.sin(t*4)),z=S.boss?5:3,X=265+(hurt>t?-12:0)
 for(let a of [x+15,X+6*z])box(a-24,155,50,4,'#160e24aa')
-sprite(knight,x,y,2,[{},{r:'#45cc92',d:'#24757d'},{r:'#d08af9',d:'#7846bb'}][S.cls]);sprite([sword,'..kk/..kwk/..koyk/..k.ko/..k..yk/..k..ok/..k..yk/..k.ko/..koyk/..kwk/..kk','...p/...t/..ptp/.kpppk/..kok/..kyk/..kbk/..kbk/..kok/..kbk/..kbk/..kbk/..kbk'][S.cls],x+20,y+(S.cls===2?-3:hit>t?11:4),2)
+actor(fresh?choice:S.cls,x,y,2,hit>t)
 if(S.shield){for(let j=0;j<21;j++)box(x+33+Math.sin(j*.155)*5,y+10+j,2,2,'#96fcff')}
 if(S.cls===2)for(let j=0;j<S.stars;j++)orb(x+14+22*Math.cos(t*4+j*2),y+4+6*Math.sin(t*4+j*2),2,'#ffde89')
 if(elite()>=0){for(let u=0;u<12;u++)orb(X+18+24*Math.cos(t*3+u*.524),141+20*Math.sin(t*3+u*.524),1,'#ffbc53')}
@@ -95,8 +97,8 @@ fx=fx.filter(f=>f.end>t);for(let f of fx){ctx.font='bold 11px monospace';ctx.fil
 
 const key='duskbound_v1',jobs=['采矿','伐木','钓鱼','锻造','烹饪'],resources=['铁矿','松木','银鱼','钢锭','烤鱼','星尘'],names=['远征','装备背包','技能树','采矿','伐木','钓鱼','锻造','烹饪','营地建设','材料仓库','设置与说明'],ids=[0,9,17,4,14,15,7,16,1,2],classes=['守誓骑士','逐风游侠','星火术士'],slots=['长剑','胸甲','指环','护符'],si=[0,12,13,9],rank=['普通','精良','稀有','史诗','传说'],rare=['#ccc9df','#66e29e','#7dbbff','#cf90ff','#ffc65c'],aff=['猛攻','坚韧','会心','汲取']
 const start=()=>({zone:0,max:0,stage:0,cleared:0,cls:0,lv:1,xp:0,hp:106,gold:30,kills:0,eq:[0,1,2,3].map((slot)=>({slot,r:0,p:1,a:slot,lv:0})),bag:[],res:[0,0,0,0,3,0],job:0,work:0,skill:[0,0,0,0,0],camp:[0,0,0],auto:false,paused:false,logs:[],time:Date.now(),turn:0,boss:false,foe:35,cycle:0,uid:0})
-let S=start(),tab=-1,quiet=false,dirty=true,notice,stamp=Date.now(),busy=false
-try{let data=JSON.parse(localStorage.getItem(key));if(data)S=data}catch{}
+let fresh=true,S=start(),tab=-1,quiet=false,dirty=true,notice,stamp=Date.now(),busy=false
+try{let data=JSON.parse(localStorage.getItem(key));if(data){S=data;fresh=false}}catch{}
 const paths=[
 ['铁壁','架盾|每次受击格挡一半伤害','盾返|格挡后反击，附加护甲伤害','震地|每两次盾返打断一次敌方出手','棱镜盾|格挡时反射拦下的伤害','誓约|格挡时为下次受击留下一层屏障'],
 ['裁决','刻罪|普攻叠圣印，三印引爆','处刑|引爆后斩杀低于 15% 生命的目标','余律|引爆后保留一印','双生印|暴击额外刻下一印','赦免|引爆时治疗最大生命的 6%'],
@@ -278,7 +280,7 @@ function flash(txt){if(quiet)return;let now=performance.now();banner=(until>now?
 
 function treePage(){
 let p=left(),c=S.cls
-return '<div class="flex picks">'+classes.map((name,i)=>button(ic([17,14,9][i])+name,'change('+i+')',i===c?'on':'')).join('')+'</div><p class="entry">'+['坚守 · 护甲提高 3 点','疾风 · 暴击率提高 20%','星爆 · 每第三击造成 230% 伤害'][c]+'<br><small>等级 1 / 3 / 6 / 10 / 15 各得一点，三职业独立分配。</small></p><div class="row entry"><b>可用 '+p+' / '+points()+' 点</b>'+button('免费重置','learn(-1)')+'</div><div class="branches">'+tree().map((v,i)=>{
+return classCards()+'<p class="entry">'+['坚守 · 护甲提高 3 点','疾风 · 暴击率提高 20%','星爆 · 每第三击造成 230% 伤害'][c]+'<br><small>等级 1 / 3 / 6 / 10 / 15 各得一点，三职业独立分配。</small></p><div class="row entry"><b>可用 '+p+' / '+points()+' 点</b>'+button('免费重置','learn(-1)')+'</div><div class="branches">'+tree().map((v,i)=>{
 let path=paths[3*c+i]
 return '<div><h3>'+path[0]+'</h3>'+path.slice(1,4).map(([n,d],j)=>'<button class="'+(j<v?'lit':j===v&&p?'next':'')+'" '+(j===v&&p?'onclick="learn('+i+')"':'disabled')+'><strong>'+n+(j<v?' ✓':j===v&&p?' ＋':'')+'</strong><small>'+d+'</small></button>').join('')+'</div>'}).join('')+'</div><p class="entry sub">从上往下点亮，可跨列混搭。转职或洗点会清空战斗蓄力。稀有及以上装备可掉落以下铭文，同名只触发一次。敌人被打断后，下一次攻击免疫控制。</p>'+tree().map((v,i)=>{let path=paths[3*c+i];return '<div class="entry"><b>'+path[0]+'</b>'+path.slice(4).map(([n,d],j)=>'<p><span style="color:#c6a7ff">'+n+'</span> · '+d+(S.eq.some(e=>e.rune===6*c+2*i+j)?'<em> 已穿戴</em>':'')+'</p>').join('')+'</div>'}).join('')}
 function learn(i){if(i===-1){tree().fill(0);clearFight()}else if(left()>0&&tree()[i]<3)tree()[i]++;if(S.smart)best(true);update()}
@@ -316,7 +318,7 @@ function toggleSmart(){S.smart=!S.smart;if(S.smart)best(true);update()}
 function lockSlot(i){S.locked[i]=!S.locked[i];if(S.smart)best(true);update();inspect(i)}
 
 
-function save(){try{S.time=stamp;localStorage.setItem(key,JSON.stringify(S));$('save').textContent='已自动保存'}catch{$('save').textContent='存档不可用'}}
+function save(){if(fresh)return;try{S.time=stamp;localStorage.setItem(key,JSON.stringify(S));$('save').textContent='已自动保存'}catch{$('save').textContent='存档不可用'}}
 function toast(s){clearTimeout(notice);$('toast').textContent=s;$('toast').showPopover();notice=setTimeout(()=>$('toast').hidePopover(),2200)}
 function log(s){if(!quiet){S.logs.unshift([new Date().toTimeString().slice(0,5),s]);S.logs.length=Math.min(60,S.logs.length);dirty=true}}
 function stats(){
@@ -372,7 +374,7 @@ if(S.hp<=0){if(boon(6)&&!S.run.spent){S.run.spent=true;S.hp=Math.ceil(a.h/2);fla
 if(S.boss)battleReport(false)
 if(S.run){leaveRun(false);return}
 log('负伤撤退，重整队伍');if(S.boss){S.boss=false;S.auto=false}else if(S.zone){S.zone--;S.stage=0;S.auto=false}S.hp=a.h;resetFoe()}}
-function advance(){
+function advance(){if(fresh)return;
 let now=Date.now(),n=Math.floor((now-stamp)/1000);if(n<1)return
 let wasRun=!!S.run,report=n>=60,before=S.changes,old=[S.kills,S.gold,S.lv,...S.res];quiet=n>4;stamp=now-(now-stamp)%1000;n=Math.min(28800,n)
 for(let i=0;i<n;i++)tick()
@@ -395,15 +397,15 @@ put('enemy',(elite()>=0?elites[elite()]+' · ':'')+(S.boss?lords:mobs)[i]+bar(S.
 put('quest',waiting()?'等待选择遗物':S.boss?'首领 · '+lords[i]:S.stage>=quota()?'首领已现身':'讨伐进度');put('count',S.run?(S.run.room+1)+' / 5':S.stage+' / '+quota());$('progress').style.width=100*(S.run?(S.run.room+1)/5:S.stage/quota())+'%';put('boss',S.run?'试炼详情':S.boss?'撤出战斗':S.stage>=quota()?'挑战首领':S.auto?'自动推进 ✓':'自动推进 ›')
 put('chap',S.cleared===63?button('开启新周目','nextCycle()'):'已通关 '+(S.cleared.toString(2).split('1').length-1)+' / 6')
 put('tiles',zones.map((n,k)=>button('<img alt="" src="'+thumbs[k]+'"><span>'+n+'<small>'+(k> S.max?'未解锁':k===i?'● 当前地区':S.cleared>>k&1?'已通关':'可前往')+'</small></span>','go('+k+')','tile '+(k===i?'active':k>S.max?'lock':''))).join(''))
-put('profile','<div class="flex">'+ic(17,'portrait')+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(si[k])+'<small>'+(S.locked[k]?'锁·':'')+(active(e.rune)?paths[pathOf(e.rune)][4+e.rune%2][0]:slots[k])+'</small>','inspect('+k+')').replace('<button','<button class="'+(active(e.rune)?'mark ':'')+(S.locked[k]?'fixed':'')+'" style="border-color:'+rare[e.r]+'80"')).join('')+'</div>'+button('技能树 · '+(tree().map((n,i)=>n?paths[3*S.cls+i][0]+n:'').filter(Boolean).join(' / ')||'选择流派')+(left()?'　+'+left():''),'openTab(2)','route')+'<div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
+put('profile','<div class="flex">'+portrait(S.cls)+'<div><h3>'+classes[S.cls]+'　<b>Lv.'+S.lv+'</b></h3><small>经验 '+S.xp+' / '+need()+'</small></div></div>'+bar(S.xp,need(),'#ae86ff')+'<div class="stats">'+['攻击','护甲','暴击'].map((n,k)=>'<div><small>'+n+'</small><strong>'+[a.a,a.d,a.crit+'%'][k]+'</strong></div>').join('')+'</div><div class="gear">'+S.eq.map((e,k)=>button(ic(si[k])+'<small>'+(S.locked[k]?'锁·':'')+(active(e.rune)?paths[pathOf(e.rune)][4+e.rune%2][0]:slots[k])+'</small>','inspect('+k+')').replace('<button','<button class="'+(active(e.rune)?'mark ':'')+(S.locked[k]?'fixed':'')+'" style="border-color:'+rare[e.r]+'80"')).join('')+'</div>'+button('技能树 · '+(tree().map((n,i)=>n?paths[3*S.cls+i][0]+n:'').filter(Boolean).join(' / ')||'选择流派')+(left()?'　+'+left():''),'openTab(2)','route')+'<div style="margin-top:12px">'+button('查看背包　'+S.bag.length+' / 48','openTab(1)','full')+'</div>')
 put('job','<div class="flex">'+ic(ids[3+j])+'<div><strong>'+jobs[j]+' Lv.'+sk(j)+'</strong>　<small>'+resources[j]+' × '+S.res[j]+'</small>'+bar(S.work,duration(j),'#6aafff')+'</div></div>'+button('安排工作','openTab('+(3+j)+')'))
 put('kills','累计击败 '+S.kills);if(dirty){put('log',S.logs.map(([t,v])=>'<p><small>'+t+'</small>'+v+'</p>').join(''));dirty=false}
 }
 
 
-function show(k,n,html){tab=k;put('mt',n);put('body',html);if(!$('modal').open)$('modal').showModal()}
-function closeTab(){tab=-1;$('modal').close()}
-$('modal').onclose=()=>{if(!$('modal').open)tab=-1}
+function show(k,n,html){tab=k;$('modal').setAttribute('closedby',fresh?'none':'closerequest');put('mt',n);put('body',html);if(!$('modal').open)$('modal').showModal()}
+function closeTab(){if(fresh)return;tab=-1;$('modal').close()}
+$('modal').onclose=()=>{if(!$('modal').open){if(fresh)chooseClass(choice);else tab=-1}}
 const row=(i,name,note,act)=>'<div class="row entry"><div class="flex">'+ic(i)+'<div>'+name+'<br><small>'+note+'</small></div></div>'+act+'</div>'
 function desc(e){let p=e.p+2*e.lv;return rank[e.r]+' · '+['攻击 +'+p,'护甲 +'+Math.ceil(p*.55),'暴击 +'+(p*.65).toFixed(1)+'%','生命 +'+p*6][e.slot]+(e.r?' · '+['攻击 +'+(e.r+e.lv),'生命 +'+8*(e.r+e.lv),'暴击 +'+2*(e.r+e.lv)+'%','吸血 '+(e.r+e.lv)+'%'][e.a]:'')+runeInfo(e)}
 let viewSlot=0;function inspect(i){viewSlot=i;let e=S.eq[i],n=e.lv+1;show(12,'已装备 · '+slots[i],row(si[i],item(e),desc(e),'')+'<p class="entry">钢锭 '+S.res[3]+'　金币 '+S.gold+'</p>'+ (n>10?'已满级':button('强化 · '+n+' 钢锭 + '+(n*30)+' 金币','enhance('+i+')','primary full'))+'<hr>'+button(S.locked[i]?'已锁定 · 解除锁定':'锁定此栏位','lockSlot('+i+')','full')+'<hr>'+button('更换装备','openTab(1)','full'))}
@@ -418,7 +420,42 @@ if(k===8)html='用金币和松木建设营地。'+S.camp.map((v,i)=>row([0,6,14]
 if(k===9)html=S.res.map((v,i)=>row([4,14,15,7,16,1][i],resources[i]+' × '+v,['锻造钢锭','建设、锻造','烹饪原料','强化、铸造','自动恢复生命','首领掉落，用于铸造'][i],button(i===5?'营地':'工作','openTab('+(i===5?8:i+3)+')'))).join('')
 if(k===10)html='<h3>如何远征</h3><p class="entry">每秒自动攻击。每五只野怪出现一只精英，循环出现铁甲（前三轮减伤）、狂暴（半血后双倍伤害）、汲血（吸血）和回声（每三轮额外伤害）。精英必掉精良以上装备。讨伐进度满后挑战首领，或提前开启自动推进。首领交替施招，半血后加速。战术与试炼中可提前设置自动应对。落败后会撤退，保留装备和金币。</p><p class="entry">优先穿上掉落装备，然后伐木建设营地。锻造钢锭可强化装备。通关六地后可开启难度更高的新周目。</p><p class="entry">进度保存在当前浏览器，离开最多结算 8 小时。请避免同时开启多个页面。小窗模式会隐藏侧栏。</p><hr>'+button('导出存档','backup()')+'　<label>导入存档<input type="file" accept=".json" style="width:100px" onchange="restore(this)"></label>'
 show(k,names[k],html)}
-function change(i){if(i===S.cls)return;S.cls=i;clearFight();if(S.smart)best(true);log('转职为 '+classes[i]);update()}
+const hood='......kkk/.....kggmk/....kgggmmk/...kggmmmmmk/..kmmkkkggmk/..kmkbboyykk/.kmkbofkkofk/.kmkbofgtffk/kmkkbbffffk/kkkggmmmmkk/..kmmgyggmk/.kmmkbbbybfk/.kgmkboggbkk/kgmkkbyybmk/kmmkggmmmgk/kkkmkkbbkkk/..kbkk..kbk/..kok...kok/..kkk...kkk'
+const witch='....kkk/....kppkk/...kupuuuk/..kuuuuyuk/..kkupuuuk/....kuyyyyk/..kkkooooykk/kkppuuuuupppkk/kuukwwvwvwkukk/.kkvwkffkfwk/..kvwtfftwwk/..ksvwffwvsk/...kuyyyuuk/..kpukykuufk/.kpuuktkukk/.kuuyuppuuk/kpuuuuuyuupk/kkyyyoyyyokk/..kkbkkkbk/..kkk..kkk'
+const bow='..kk/..kyk/..kwyk/..kwok/..kw.kk/..kw.ok/..kw.yk/..kw.ok/..kw.kk/..kwok/..kwyk/..kyk/..kk',staff='....w/...ptp/..ptwtp/..uptpu/..kuyuk/...kok/...kyk/...kbk/...kok/...kbk/...kbk/...kok/...kbk/...kbk/...kbk/...kyk/...kkk'
+const shield='.kkkkkkk/kyyyyyyyk/kyrryrryk/kydyyyryk/kydryrdyk/.kydydyk/..kyyyk/...kyk/....k'
+function actor(i,x,y,z,swing=false){
+if(i===1){sprite('yw.yw/.b..b/..bb/..bb',x-z,y+7*z,z)}
+sprite([knight,hood,witch][i],x,y-(i===2?z:0),z,{f:'#ffc698'})
+if(!i)sprite(shield,x-z*3,y+10*z,z)
+sprite([sword,bow,staff][i],x+z*(swing?12:10),y+z*([swing?6:3,5,1][i]),z)}
+const themes=['#ffad72','#7ff3ae','#d5a3ff']
+function cardArt(i){
+let el=can(54,54);c=el.getContext('2d')
+let g=c.createLinearGradient(0,0,0,54);g.addColorStop(0,['#421e38','#082e38','#241449'][i]);g.addColorStop(.72,['#c75439','#20846c','#754acb'][i]);g.addColorStop(1,'#15111f');box(0,0,54,54,g)
+orb(27,22,17,themes[i]+'57');orb(27,22,15,themes[i]+'66')
+for(let j=0;j<55;j++){let x=(j*47)%54,y=(j*j*7+9*j)%43;box(x,y,1,1,themes[i])}
+for(let j=0;j<54;j+=3)box(j,42-Math.abs(j-27)*.26-(j*7)%6,3,20,'#1b132968')
+box(0,46,54,9,'#171427');box(5,46,44,1,themes[i]);box(10,48,33,1,'#473752')
+actor(i,i===0?12:11,8,2)
+c=ctx;return el.toDataURL()}
+const portraits=[0,1,2].map(cardArt)
+function portrait(i){return '<img class="portrait" src="'+portraits[i]+'" alt="">'}
+let choice=0
+function classCards(first=false){return '<div class="flex picks cast">'+classes.map((name,i)=>'<button style="--tone:'+themes[i]+'" class="'+(i===(first?choice:S.cls)?'chosen':'')+'" onclick="'+(first?'chooseClass':'change')+'('+i+')">'+portrait(i)+'<strong>'+name+'</strong><small>'+['盾返 · 圣印','连射 · 陷阱','爆燃 · 召星'][i]+'</small></button>').join('')+'</div>'}
+function chooseClass(i){
+choice=i
+show(15,'暮钟远征 · 选择职业','<div class="opening"><small>D U S K B O U N D</small><h2>谁将踏入暮色林地？</h2></div>'+classCards(true)+'<div class="entry"><b>'+['坚守　护甲 +3','疾风　暴击率 +20%','星爆　每第三击造成 230% 伤害'][i]+'</b><p>'+['以盾承伤，抓住反击的机会。也可以消耗生命换来连续斩击。','射出分裂箭，或在敌人脚下埋雷。擅长压制对手出招。','用火种引爆星火、冻结敌人，或召来群星持续追击。'][i]+'</p></div><p class="entry sub">首次选择从 1 级出发，之后转职将回到 0 级。</p>'+button('以'+classes[i]+'身份出发','beginClass()','primary full')+'<p style="margin-top:12px"><label class="sub">导入旧存档　<input style="max-width:145px" type="file" accept=".json" onchange="restore(this)"></label></p>')}
+function beginClass(){if(!fresh)return;fresh=false;stamp=Date.now();S.cls=choice;S.hp=stats().h;log(classes[choice]+'踏入暮色林地');closeTab();update()}
+function change(i){
+if(i===S.cls)return
+if(S.run||S.boss)return toast('请先结束试炼或首领战')
+show(16,'确认转职','<div class="flex">'+portrait(i)+'<h2>'+classes[S.cls]+' → '+classes[i]+'</h2></div><div class="entry"><b>等级 '+S.lv+' → 0　经验归零</b><p>清空各职业技能加点，升级后重新获得技能点。返回暮色林地，重置本区讨伐进度并关闭自动推进。</p></div><p class="entry sub">保留装备、材料、金币、营地、生活技能与已解锁地区。自动换装按新职业重新评估。</p><div class="row">'+button('取消','openTab(2)')+button('确认转职并清零','resetClass('+i+')','primary')+'</div>')}
+function resetClass(i){
+if(S.run||S.boss||i===S.cls){openTab(2);return}
+S.lv=S.xp=S.zone=S.stage=S.chain=0;S.auto=false;S.cls=i;S.trees=[[0,0,0],[0,0,0],[0,0,0]]
+resetFoe();if(S.smart)best(true);S.hp=stats().h;log('转职为 '+classes[i]+' · 重新修行');closeTab();update()}
+
 function assign(i){if(S.job!==i){S.job=i;S.work=0;log('开始'+jobs[i])}update();closeTab()}
 function swap(idx){let e=S.bag[idx],o=S.eq[e.slot];o.id=++S.uid;S.bag[idx]=o;S.eq[e.slot]=e}
 function wear(id){let i=S.bag.findIndex(e=>e.id===id);if(i>=0)swap(i);S.hp=Math.min(S.hp,stats().h);update()}
@@ -428,6 +465,6 @@ function forge(){if(S.res[3]<3||S.res[5]<3)return toast('星尘或钢锭不足')
 function nextCycle(){if(S.run)return warPage();if(S.cleared!==63||!confirm('保留角色和物品，敌人增强 28%，重新解锁地图？'))return;S.cycle++;S.max=S.zone=S.stage=S.cleared=0;S.boss=false;resetFoe();update()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,logs:[]})],{type:'application/json'}));a.download='暮钟远征.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function restore(input){try{let o=JSON.parse(await input.files[0].text());o.logs=[];
-if(![...o.bag,...o.eq].every(e=>['p','a','r','slot','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.slot<4&&e.r<5&&e.a<4&&[e.id,e.t].every(v=>v===undefined||Number.isSafeInteger(v)))||![...o.res,...o.skill,...o.camp].every(v=>Number.isSafeInteger(v)&&v>=0)||o.eq.some((e,i)=>e.slot!==i)||o.res.length!==6||o.camp.length!==3||o.skill.length!==5||Object.keys(start()).some(k=>typeof start()[k]==='number'&&(!Number.isFinite(o[k])||o[k]<0)))throw Error();if(JSON.stringify(o).match(/[<>]/)||Object.keys(start()).some(k=>typeof o[k]!==typeof start()[k])||!zones[o.zone]||o.eq.length!==4||o.bag.length>48||!Number.isFinite(o.time)||!Number.isInteger(o.lv)||o.lv<1||o.xp>1e8||!jobs[o.job])throw Error();if(confirm('用此存档覆盖当前进度？')){S=migrate(o);if(S.smart)best(true);stamp=Math.min(S.time,Date.now());closeTab();advance();update()}}catch{toast('存档格式错误')}}
-if(S.smart)best(true);stamp=Math.min(Date.now(),S.time);if(!S.logs.length)log('踏入暮色林地，远征开始。');advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
+if(![...o.bag,...o.eq].every(e=>['p','a','r','slot','lv'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.slot<4&&e.r<5&&e.a<4&&[e.id,e.t].every(v=>v===undefined||Number.isSafeInteger(v)))||![...o.res,...o.skill,...o.camp].every(v=>Number.isSafeInteger(v)&&v>=0)||o.eq.some((e,i)=>e.slot!==i)||o.res.length!==6||o.camp.length!==3||o.skill.length!==5||Object.keys(start()).some(k=>typeof start()[k]==='number'&&(!Number.isFinite(o[k])||o[k]<0)))throw Error();if(JSON.stringify(o).match(/[<>]/)||Object.keys(start()).some(k=>typeof o[k]!==typeof start()[k])||!zones[o.zone]||o.eq.length!==4||o.bag.length>48||!Number.isFinite(o.time)||!Number.isInteger(o.lv)||o.lv<0||o.xp>1e8||!jobs[o.job])throw Error();if(confirm('用此存档覆盖当前进度？')){S=migrate(o);fresh=false;if(S.smart)best(true);stamp=Math.min(S.time,Date.now());closeTab();advance();update()}}catch{toast('存档格式错误')}}
+if(S.smart)best(true);stamp=Math.min(Date.now(),S.time);$('modal').addEventListener('cancel',ev=>{if(fresh)ev.preventDefault()});document.addEventListener('keydown',e=>{if(fresh&&e.key==='Escape')e.preventDefault()},true);if(fresh)chooseClass(0);advance();render();requestAnimationFrame(paint);setInterval(advance,250);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{advance();save()})
 </script></html>
